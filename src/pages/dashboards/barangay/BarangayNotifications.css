@@ -1,13 +1,13 @@
-/* =========================================================
-   PAGE LAYOUT
-   The page is pinned to the window. Only the list scrolls.
-========================================================= */
+/* Barangay notifications: notification list with summary cards and filters, plus a detail modal with timeline. */
+
+/* ---------- Page layout (pinned to the window, only the list scrolls) ---------- */
+
 .barangayNotificationsBody {
    position: fixed;
    inset: 0;
    display: flex;
    overflow: hidden;
-   color: #1b2536;
+   color: #14201A;
 }
 
 .barangayNotificationsContent {
@@ -18,8 +18,9 @@
    flex-direction: column;
    box-sizing: border-box;
    height: 100%;
-   padding: 28px 40px 24px;
+   padding: 32px 40px 48px;
    background: #F5F7F5;
+   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
    overflow: hidden;
 }
 
@@ -31,32 +32,32 @@
    max-width: 100%;
 }
 
-
 /* ---------- Header ---------- */
+
 .barangayNotifHeader {
    display: flex;
    flex-shrink: 0;
    align-items: center;
    justify-content: space-between;
    gap: 16px;
-   margin-bottom: 18px;
-   padding-bottom: 16px;
+   margin-bottom: 26px;
+   padding-bottom: 20px;
    border-bottom: 1px solid #E3E9E3;
 }
 
 .barangayNotifTitle {
-   margin: 0;
-   font-size: 1.5rem;
+   margin: 0 0 4px;
+   font-size: 24px;
    font-weight: 700;
-   letter-spacing: -0.01em;
-   color: #1b2536;
+   letter-spacing: -0.015em;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
 .barangayNotifSubtitle {
-   margin: 6px 0 0;
-   font-size: 0.8rem;
-   color: #667085;
+   margin: 0;
+   font-size: 12.5px;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
@@ -66,8 +67,8 @@
    gap: 10px;
 }
 
-
 /* ---------- Buttons ---------- */
+
 .barangayNotifGhostBtn {
    display: inline-flex;
    align-items: center;
@@ -78,9 +79,8 @@
    border: 1px solid #DCE6DE;
    border-radius: 10px;
    background: #FFFFFF;
-   color: #1b2536;
-   font: inherit;
-   font-size: 0.875rem;
+   color: #14201A;
+   font-size: 13.5px;
    font-weight: 600;
    font-family: "Nunito", sans-serif;
    cursor: pointer;
@@ -109,8 +109,7 @@
    border-radius: 10px;
    background: #2F6E4F;
    color: #FFFFFF;
-   font: inherit;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-weight: 600;
    font-family: "Nunito", sans-serif;
    cursor: pointer;
@@ -137,68 +136,60 @@
    outline-offset: 2px;
 }
 
-
 /* ---------- Summary cards ---------- */
+
 .barangayNotifSummary {
    display: grid;
    flex-shrink: 0;
    grid-template-columns: repeat(4, minmax(0, 1fr));
    gap: 16px;
-   margin-bottom: 18px;
+   margin-bottom: 20px;
 }
 
 .barangayNotifSummaryCard {
    display: flex;
    flex-direction: column;
    gap: 4px;
-   padding: 16px 24px;
+   padding: 18px 20px;
    background: #FFFFFF;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-left: 4px solid #7C877E;
-   border-radius: 12px;
+   border-radius: 16px;
+   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
 }
 
-.barangayNotifSummaryUnread {
-   border-left-color: #2F6E4F;
-}
-
-.barangayNotifSummaryAccepted {
-   border-left-color: #2F5F8F;
-}
-
-.barangayNotifSummaryOngoing {
-   border-left-color: #96701E;
-}
-
-.barangayNotifSummaryCompleted {
-   border-left-color: #5FA37F;
-}
+/* Left border tones, same colors as the status pills */
+.barangayNotifSummaryUnread    { border-left-color: #2F6E4F; }
+.barangayNotifSummaryAccepted  { border-left-color: #2F5F8F; }
+.barangayNotifSummaryOngoing   { border-left-color: #96701E; }
+.barangayNotifSummaryCompleted { border-left-color: #5FA37F; }
 
 .barangayNotifSummaryLabel {
-   font-size: 0.9rem;
+   font-size: 14px;
    font-weight: 600;
-   color: #667085;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifSummaryValue {
-   font-size: 2.25rem;
+   font-size: 36px;
    font-weight: 700;
    line-height: 1.1;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
-
 /* ---------- Main panel (fills the leftover height) ---------- */
+
 .barangayNotifPanel {
    flex: 1;
    min-height: 0;
    display: flex;
    flex-direction: column;
    background: #FFFFFF;
-   border: 1px solid #e3e7ee;
-   border-radius: 12px;
+   border: 1px solid #E3E9E3;
+   border-radius: 16px;
+   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
    overflow: hidden;
 }
 
@@ -209,7 +200,7 @@
    justify-content: space-between;
    gap: 12px;
    padding: 12px 20px;
-   border-bottom: 1px solid #e3e7ee;
+   border-bottom: 1px solid #E3E9E3;
    background: #FFFFFF;
 }
 
@@ -224,12 +215,11 @@
    gap: 8px;
    height: 40px;
    padding: 0 18px;
-   border: 1px solid #c9d1de;
+   border: 1px solid #DCE6DE;
    border-radius: 999px;
    background: #FFFFFF;
-   color: #1b2536;
-   font: inherit;
-   font-size: 0.875rem;
+   color: #14201A;
+   font-size: 13.5px;
    font-weight: 600;
    font-family: "Nunito", sans-serif;
    cursor: pointer;
@@ -237,7 +227,7 @@
 }
 
 .barangayNotifTab:hover {
-   background: #f4f6fa;
+   background: #F1F4F1;
 }
 
 .barangayNotifTabActive {
@@ -256,9 +246,10 @@
    padding: 1px 7px;
    border-radius: 999px;
    background: rgba(20, 32, 26, 0.08);
-   font-size: 0.75rem;
+   font-size: 12px;
    font-weight: 700;
    text-align: center;
+   font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifTabActive .barangayNotifTabCount {
@@ -282,7 +273,7 @@
    top: 50%;
    left: 14px;
    display: flex;
-   color: #667085;
+   color: #66746A;
    transform: translateY(-50%);
    pointer-events: none;
 }
@@ -291,15 +282,14 @@
 .barangayNotifFilter {
    height: 40px;
    padding: 0 18px;
-   border: 1px solid #c9d1de;
+   box-sizing: border-box;
+   border: 1px solid #DCE6DE;
    border-radius: 999px;
    background: #FFFFFF;
-   color: #1b2536;
-   font: inherit;
-   font-size: 0.875rem;
+   color: #14201A;
+   font-size: 13.5px;
    font-family: "Nunito", sans-serif;
    outline: none;
-   box-sizing: border-box;
    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -313,7 +303,7 @@
 }
 
 .barangayNotifSearch::placeholder {
-   color: #667085;
+   color: #66746A;
    opacity: 0.7;
 }
 
@@ -323,24 +313,24 @@
    box-shadow: 0 0 0 3px rgba(47, 110, 79, 0.15);
 }
 
-
 /* ---------- States ---------- */
+
 .barangayNotifError {
    flex-shrink: 0;
    margin: 16px 20px 0;
    padding: 10px 14px;
-   background: #fdeaea;
-   color: #b91c1c;
+   background: #FBEBEB;
+   color: #A23E3E;
    border-radius: 8px;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifEmpty {
    padding: 56px 24px;
    text-align: center;
-   color: #667085;
-   font-size: 0.875rem;
+   color: #66746A;
+   font-size: 13.5px;
    font-family: "Nunito", sans-serif;
 }
 
@@ -358,14 +348,14 @@
 
 .barangayNotifEmptyTitle {
    margin-bottom: 4px;
-   font-size: 1rem;
+   font-size: 16px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
-
 /* ---------- Loading skeleton ---------- */
+
 .barangayNotifSkeletonList {
    display: flex;
    flex: 1;
@@ -378,8 +368,8 @@
    display: flex;
    align-items: center;
    gap: 16px;
-   padding: 20px 22px;
-   border-bottom: 1px solid #e3e7ee;
+   padding: 20px;
+   border-bottom: 1px solid #E3E9E3;
 }
 
 .barangayNotifSkeletonCircle {
@@ -412,11 +402,11 @@
 
 @keyframes barangayNotifPulse {
    0%, 100% { opacity: 1; }
-   50% { opacity: 0.5; }
+   50%      { opacity: 0.5; }
 }
 
-
 /* ---------- Notification list (the only part that scrolls) ---------- */
+
 .barangayNotifListWrap {
    flex: 1;
    min-height: 0;
@@ -440,12 +430,12 @@
    position: sticky;
    top: 0;
    z-index: 1;
-   padding: 10px 22px;
-   background: #f4f6fa;
-   border-bottom: 1px solid #e3e7ee;
-   font-size: 0.8rem;
+   padding: 10px 20px;
+   background: #FBFCFB;
+   border-bottom: 1px solid #E3E9E3;
+   font-size: 12.5px;
    font-weight: 600;
-   color: #667085;
+   color: #66746A;
    font-family: "Open Sans", sans-serif;
 }
 
@@ -460,21 +450,22 @@
    display: flex;
    align-items: center;
    gap: 16px;
-   padding: 16px 22px;
-   border-bottom: 1px solid #e3e7ee;
+   padding: 16px 20px;
+   border-bottom: 1px solid #E3E9E3;
    background: #FFFFFF;
    cursor: pointer;
    transition: background 0.15s ease;
 }
 
 .barangayNotifItem:hover {
-   background: #fafbfd;
+   background: #FAFBF9;
 }
 
 .barangayNotifUnread {
    background: #F6FAF7;
 }
 
+/* Green bar on the left edge of unread items */
 .barangayNotifUnread::before {
    content: '';
    position: absolute;
@@ -498,7 +489,7 @@
    flex-shrink: 0;
    border-radius: 50%;
    background: #F0F1EE;
-   color: #667085;
+   color: #66746A;
 }
 
 .barangayNotifIconLarge {
@@ -517,28 +508,28 @@
 .barangayNotifItemTop {
    display: flex;
    align-items: center;
-   gap: 10px;
    flex-wrap: wrap;
+   gap: 10px;
 }
 
 .barangayNotifItemTitle {
-   font-size: 0.9rem;
+   font-size: 14px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
 .barangayNotifItemMessage {
-   font-size: 0.875rem;
+   font-size: 13.5px;
    line-height: 1.5;
-   color: #1b2536;
+   color: #29332C;
    word-break: break-word;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifItemTime {
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
@@ -567,11 +558,11 @@
    display: flex;
    justify-content: center;
    padding: 18px;
-   border-top: 1px solid #e3e7ee;
+   border-top: 1px solid #E3E9E3;
 }
 
-
 /* ---------- Status badge (same style as the referral status badge) ---------- */
+
 .barangayNotifBadge {
    display: inline-flex;
    align-items: center;
@@ -579,8 +570,8 @@
    padding: 4px 10px;
    border-radius: 999px;
    background: #F0F1EE;
-   color: #667085;
-   font-size: 0.8rem;
+   color: #66746A;
+   font-size: 12.5px;
    font-weight: 600;
    white-space: nowrap;
    font-family: "Nunito", sans-serif;
@@ -594,8 +585,8 @@
    background: currentColor;
 }
 
-
 /* ---------- Status colors (icon + badge) ---------- */
+
 .barangayNotifAccepted .barangayNotifIcon,
 .barangayNotifAccepted .barangayNotifBadge {
    background: #E6EEF7;
@@ -620,10 +611,8 @@
    color: #A23E3E;
 }
 
+/* ---------- Modal ---------- */
 
-/* =========================================================
-   MODAL
-========================================================= */
 .barangayNotifOverlay {
    position: fixed;
    inset: 0;
@@ -632,7 +621,7 @@
    align-items: center;
    justify-content: center;
    padding: 16px;
-   background: rgba(16, 24, 40, 0.6);
+   background: rgba(20, 32, 26, 0.6);
    animation: barangayNotifFadeIn 0.15s ease;
 }
 
@@ -643,25 +632,26 @@
    max-width: 700px;
    max-height: 90vh;
    background: #FFFFFF;
-   color: #1b2536;
+   color: #14201A;
    border-radius: 16px;
-   box-shadow: 0 24px 48px rgba(16, 24, 40, 0.24);
+   box-shadow: 0 24px 48px rgba(20, 32, 26, 0.24);
+   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
    overflow: hidden;
    animation: barangayNotifSlideUp 0.22s ease;
 }
 
 @keyframes barangayNotifFadeIn {
    from { opacity: 0; }
-   to { opacity: 1; }
+   to   { opacity: 1; }
 }
 
 @keyframes barangayNotifSlideUp {
    from { opacity: 0; transform: translateY(14px) scale(0.98); }
-   to { opacity: 1; transform: translateY(0) scale(1); }
+   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-
 /* ---------- Modal header ---------- */
+
 .barangayNotifModalHeader {
    display: flex;
    flex-shrink: 0;
@@ -669,7 +659,7 @@
    justify-content: space-between;
    gap: 16px;
    padding: 20px 24px;
-   border-bottom: 1px solid #e3e7ee;
+   border-bottom: 1px solid #E3E9E3;
    background: #FFFFFF;
 }
 
@@ -682,10 +672,10 @@
 
 .barangayNotifModalName {
    margin: 0 0 8px;
-   font-size: 1.25rem;
+   font-size: 20px;
    font-weight: 700;
-   color: #1b2536;
    line-height: 1.25;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
@@ -697,9 +687,9 @@
 }
 
 .barangayNotifMuted {
-   font-size: 0.875rem;
+   font-size: 13.5px;
    line-height: 1.5;
-   color: #667085;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
@@ -707,24 +697,25 @@
    flex-shrink: 0;
    width: 36px;
    height: 36px;
+   padding: 0;
    border: none;
    border-radius: 8px;
    background: transparent;
-   font-family: inherit;
    font-size: 24px;
    line-height: 1;
-   color: #667085;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .barangayNotifModalClose:hover {
-   background: #f4f6fa;
-   color: #1b2536;
+   background: #F1F4F1;
+   color: #14201A;
 }
 
-
 /* ---------- Modal body ---------- */
+
 .barangayNotifModalBody {
    flex: 1;
    min-height: 0;
@@ -752,19 +743,19 @@
 .barangayNotifModalState {
    padding: 36px 0;
    text-align: center;
-   color: #667085;
-   font-size: 0.875rem;
+   color: #66746A;
+   font-size: 13.5px;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifSection {
    padding: 20px 0;
-   border-bottom: 1px solid #e3e7ee;
+   border-bottom: 1px solid #E3E9E3;
 }
 
 .barangayNotifSection:last-child {
-   border-bottom: none;
    padding-bottom: 4px;
+   border-bottom: none;
 }
 
 .barangayNotifSectionTitle {
@@ -772,12 +763,13 @@
    align-items: center;
    gap: 8px;
    margin: 0 0 16px;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
+/* Small green bar before each section title */
 .barangayNotifSectionTitle::before {
    content: '';
    width: 3px;
@@ -792,9 +784,9 @@
    border: 1px solid #E3EDE6;
    border-left: 4px solid #2F6E4F;
    border-radius: 10px;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    line-height: 1.6;
-   color: #1b2536;
+   color: #14201A;
    word-break: break-word;
    font-family: "Nunito", sans-serif;
 }
@@ -817,8 +809,8 @@
    border-left-color: #A23E3E;
 }
 
-
 /* ---------- Person ---------- */
+
 .barangayNotifPerson {
    display: flex;
    align-items: center;
@@ -827,9 +819,9 @@
 }
 
 .barangayNotifPersonName {
-   font-size: 1rem;
+   font-size: 16px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
@@ -843,13 +835,13 @@
    border-radius: 50%;
    background: #EAF1EC;
    color: #2F6E4F;
-   font-size: 0.9rem;
+   font-size: 14px;
    font-weight: 700;
    font-family: "Open Sans", sans-serif;
 }
 
-
 /* ---------- Detail grid ---------- */
+
 .barangayNotifDetailGrid {
    display: grid;
    grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -868,23 +860,42 @@
 }
 
 .barangayNotifDetailLabel {
-   font-size: 0.8rem;
+   font-size: 12.5px;
    font-weight: 600;
-   color: #667085;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifDetailValue {
-   font-size: 0.875rem;
+   font-size: 13.5px;
    line-height: 1.45;
-   color: #1b2536;
+   color: #14201A;
    word-break: break-word;
    white-space: pre-line;
    font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Deadline + requirements list ---------- */
+
+.barangayNotifDeadline {
+   margin: 0 0 8px;
+   font-size: 13.5px;
+   font-weight: 700;
+   color: #96701E;
+   font-family: "Nunito", sans-serif;
+}
+
+.barangayNotifReqList {
+   margin: 0;
+   padding: 0 0 0 18px;
+   font-size: 13.5px;
+   line-height: 1.6;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
+}
 
 /* ---------- Timeline ---------- */
+
 .barangayNotifTimeline {
    margin: 0;
    padding: 0;
@@ -905,7 +916,7 @@
    left: 5px;
    bottom: -2px;
    width: 2px;
-   background: #e3e7ee;
+   background: #E3E9E3;
 }
 
 .barangayNotifTimelineItem:last-child {
@@ -931,29 +942,29 @@
 }
 
 .barangayNotifTimelineStatus {
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-family: "Open Sans", sans-serif;
 }
 
 .barangayNotifTimelineMeta {
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
    font-family: "Nunito", sans-serif;
 }
 
 .barangayNotifTimelineRemarks {
    margin-top: 2px;
-   font-size: 0.8rem;
+   font-size: 12.5px;
    line-height: 1.45;
-   color: #1b2536;
+   color: #29332C;
    word-break: break-word;
    font-family: "Nunito", sans-serif;
 }
 
-
 /* ---------- Modal footer ---------- */
+
 .barangayNotifModalFooter {
    display: flex;
    flex-shrink: 0;
@@ -961,7 +972,7 @@
    justify-content: space-between;
    gap: 10px;
    padding: 16px 24px;
-   border-top: 1px solid #e3e7ee;
+   border-top: 1px solid #E3E9E3;
    background: #FFFFFF;
 }
 
@@ -970,10 +981,8 @@
    gap: 8px;
 }
 
+/* ---------- Smaller screens ---------- */
 
-/* =========================================================
-   RESPONSIVE
-========================================================= */
 @media (max-width: 1100px) {
    .barangayNotifToolbar {
       flex-direction: column;
@@ -1044,8 +1053,7 @@
    }
 }
 
-
-/* ---------- Mobile: sidebar becomes a burger menu, page scrolls normally ---------- */
+/* Mobile: the sidebar becomes a burger menu and the page scrolls normally */
 @media (max-width: 768px) {
    .barangayNotificationsBody {
       position: static;
@@ -1057,7 +1065,7 @@
    .barangayNotificationsContent {
       height: auto;
       min-height: 100vh;
-      padding: 64px 20px 20px;
+      padding: 64px 20px 24px;
       overflow: visible;
    }
 
@@ -1078,7 +1086,7 @@
    }
 }
 
-
+/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
    .barangayNotifOverlay,
    .barangayNotifModal,
@@ -1096,19 +1104,4 @@
    .barangayNotifFilter {
       transition: none;
    }
-}
-.barangayNotifDeadline{
-   margin: 0px 0px 8px 0px;
-   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-   font-size: 0.85rem;
-   font-weight: 700;
-   color: #b45309;
-}
-.barangayNotifReqList{
-   margin: 0px;
-   padding: 0px 0px 0px 18px;
-   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-   font-size: 0.85rem;
-   line-height: 1.6;
-   color: #5f6f82;
 }

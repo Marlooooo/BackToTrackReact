@@ -1040,3 +1040,62 @@ font-family: "Nunito", sans-serif;
       transition: none;
    }
    }
+/* ---------- Pagination ---------- */
+
+.bosyPager {
+   position: sticky;
+   left: 0;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 12px 20px;
+   border-top: 1px solid #EEF2EE;
+}
+
+.bosyPagerBtns {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+}
+
+.bosyPagerInfo {
+   color: #7C877E;
+   font-size: 12.5px;
+   font-family: "Nunito", sans-serif;
+}
+
+.bosyPagerBtn {
+   height: 34px;
+   padding: 0 14px;
+   border: 1px solid #DCE6DE;
+   border-radius: 10px;
+   background: #FFFFFF;
+   color: #3D4A3F;
+   font-size: 12.5px;
+   font-weight: 600;
+   font-family: "Nunito", sans-serif;
+   cursor: pointer;
+   transition: background 0.15s ease;
+}
+
+.bosyPagerBtn:hover:not(:disabled) {
+   background: #F1F4F1;
+}
+
+.bosyPagerBtn:disabled {
+   opacity: 0.5;
+   cursor: not-allowed;
+}
+
+.bosyPagerBtn:focus-visible {
+   outline: 2px solid #2F6E4F;
+   outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+   .bosyPager {
+      justify-content: center;
+   }
+}

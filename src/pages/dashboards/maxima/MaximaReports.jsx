@@ -47,6 +47,17 @@ const HISTORY_FIELDS = {
    description: 'Description',
    requirements: 'Requirements',
    schedule: 'Schedule',
+   schedule_days: 'Class days',
+   schedule_start: 'Start time',
+   schedule_end: 'End time',
+   break_start: 'Break start',
+   break_end: 'Break end',
+   sector: 'Sector',
+   duration_days: 'Training days',
+   duration_hours: 'Training hours',
+   ctpr_number: 'CTPR number',
+   date_issued: 'Date issued',
+   valid_until: 'Valid until',
    slots: 'Slots',
    tesda_accredited: 'TESDA accreditation',
    status: 'Status',
@@ -118,8 +129,24 @@ function rateClass(rate) {
    return 'maximaReportRateLow';
 }
 
+function historyTime(value) {
+   const [h, m] = String(value).split(':');
+   const hour = Number(h);
+   if (Number.isNaN(hour) || m === undefined) return String(value);
+   return `${hour % 12 || 12}:${m.slice(0, 2)} ${hour >= 12 ? 'PM' : 'AM'}`;
+}
+
 function historyValue(field, value) {
    if (value === null || value === undefined || value === '') return 'Empty';
+   if (Array.isArray(value)) {
+      return value.length === 0
+         ? 'Empty'
+         : value.map((item) => String(item).charAt(0).toUpperCase() + String(item).slice(1)).join(', ');
+   }
+   if (['schedule_start', 'schedule_end', 'break_start', 'break_end'].includes(field)) return historyTime(value);
+   if (field === 'duration_days') return `${value} days`;
+   if (field === 'duration_hours') return `${value} hrs`;
+   if (field === 'date_issued' || field === 'valid_until') return formatDate(value) || String(value);
    if (field === 'tesda_accredited') return value ? 'Accredited' : 'Not accredited';
    if (field === 'status') return value === 'active' ? 'Active' : 'Inactive';
    return String(value);
@@ -165,6 +192,7 @@ function downloadCsv(report, programName, history) {
    add('Ongoing trainings', s.ongoing);
    add('Completed trainings', s.completed);
    add('Dropped', s.dropped);
+   add('Withdrawn', s.withdrawn);
    add('Needs follow-up', s.needs_follow_up);
    add();
 
@@ -539,7 +567,7 @@ function MaximaReports() {
                                  tone="maximaReportToneTeal"
                                  label="Completed"
                                  value={s.completed}
-                                 sub={`${s.dropped} dropped`}
+                                 sub={`${s.dropped} dropped, ${s.withdrawn} withdrawn`}
                               />
                               <StatCard
                                  icon="flag"

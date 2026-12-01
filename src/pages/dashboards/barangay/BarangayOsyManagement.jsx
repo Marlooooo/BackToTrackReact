@@ -195,6 +195,9 @@
    const MAX_AGE = 30;
    const MAX_NOTES = 1000;
 
+   const PAGE_SIZE = 10; // OSY shown per page
+
+
    const PHOTO_MAX_BYTES = 2 * 1024 * 1024; // must match Laravel's max:2048
    const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -726,7 +729,7 @@
    const [notice, setNotice] = useState(null);
    const [search, setSearch] = useState("");
    const [statusFilter, setStatusFilter] = useState("all");
-
+   const [page, setPage] = useState(1);
    // Add / Edit wizard
    const [isModalOpen, setIsModalOpen] = useState(false);
    const [editingId, setEditingId] = useState(null);
@@ -813,6 +816,12 @@
          return matchesSearch && matchesStatus;
       });
    }, [osyRecords, search, statusFilter]);
+
+   // Pagination (on the list that is already searched and filtered)
+   const totalPages = Math.max(1, Math.ceil(visibleRecords.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pagedRecords = visibleRecords.slice(pageStart, pageStart + PAGE_SIZE);
 
    /* ---- validation state ---- */
 
@@ -1240,14 +1249,20 @@
                   placeholder="Search by name, address, or education..."
                   aria-label="Search OSY records"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                     setSearch(e.target.value);
+                     setPage(1);
+                  }}
                />
 
                <select
                   className="osyStatusFilter"
                   aria-label="Filter by status"
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => {
+                     setStatusFilter(e.target.value);
+                     setPage(1);
+                  }}
                >
                   <option value="all">All Statuses</option>
                   {FILTER_STATUSES.map((s) => (
@@ -1306,7 +1321,7 @@
                         </tr>
                      </thead>
                      <tbody>
-                        {visibleRecords.map((osy) => (
+                        {pagedRecords.map((osy) => (
                            <tr key={osy.id}>
                            <td className="osyTable__name">
                               <div className="bosyNameCell">
@@ -1354,6 +1369,35 @@
                         ))}
                      </tbody>
                      </table>
+
+                     {totalPages > 1 && (
+                        <div className="bosyPager">
+                           <span className="bosyPagerInfo">
+                              Showing {pageStart + 1}-{pageStart + pagedRecords.length} of {visibleRecords.length}
+                           </span>
+                           <div className="bosyPagerBtns">
+                              <button
+                                 type="button"
+                                 className="bosyPagerBtn"
+                                 onClick={() => setPage(currentPage - 1)}
+                                 disabled={currentPage === 1}
+                              >
+                                 Previous
+                              </button>
+                              <span className="bosyPagerInfo">
+                                 Page {currentPage} of {totalPages}
+                              </span>
+                              <button
+                                 type="button"
+                                 className="bosyPagerBtn"
+                                 onClick={() => setPage(currentPage + 1)}
+                                 disabled={currentPage === totalPages}
+                              >
+                                 Next
+                              </button>
+                           </div>
+                        </div>
+                     )}
                   </>
                )}
                </div>

@@ -3,7 +3,6 @@ import SkOfficialSideBar from '../../../components/skOfficialSideBar';
 import './BarangayReferralManagement.css';
 
 
-
 /* -------------------------------------------------------------------------- */
 /* API helpers                                                                */
 /* -------------------------------------------------------------------------- */
@@ -102,6 +101,28 @@ const programName = (p) => p?.name ?? `Program #${p?.id ?? '?'}`;
 
 const statusLabel = (status) => STATUS_LABEL[status] ?? status;
 
+const isExpired = (p) => p?.validity_status === 'expired';
+
+// Training length, for example 23 days (178 hrs)
+function durationText(p) {
+   const days = p?.duration_days;
+   const hours = p?.duration_hours;
+   if (!days && !hours) return '';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
+// Sector, training length and CTPR number as separate items
+const programMetaItems = (p) =>
+   [p?.sector, durationText(p), p?.ctpr_number ? `CTPR ${p.ctpr_number}` : ''].filter(Boolean);
+
+// Program search: name, sector or CTPR number (term is lowercase)
+function matchesProgram(p, term) {
+   if (!term) return true;
+
+   return [p.name, p.sector, p.ctpr_number].some((value) => value?.toLowerCase().includes(term));
+}
+
 function formatDate(value, withTime = false) {
    const date = value ? new Date(value) : null;
    if (!date || Number.isNaN(date.getTime())) return '-';
@@ -112,6 +133,88 @@ function formatDate(value, withTime = false) {
       day: 'numeric',
       ...(withTime && { hour: 'numeric', minute: '2-digit' }),
    });
+}
+
+// Enter inside a search box must not submit the form
+const blockEnter = (e) => {
+   if (e.key === 'Enter') e.preventDefault();
+};
+
+
+/* -------------------------------------------------------------------------- */
+/* Small components                                                           */
+/* -------------------------------------------------------------------------- */
+
+function CloseIcon() {
+   return (
+      <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+         <line x1='18' y1='6' x2='6' y2='18' />
+         <line x1='6' y1='6' x2='18' y2='18' />
+      </svg>
+   );
+}
+
+function ModalHeader({ id, title, subtitle, onClose, closeDisabled }) {
+   return (
+      <div className='referralModalHeader'>
+         <div>
+            <h2 id={id}>{title}</h2>
+            <p>{subtitle}</p>
+         </div>
+         <button
+            type='button'
+            className='referralIconBtn'
+            onClick={onClose}
+            disabled={closeDisabled}
+            aria-label='Close'
+         >
+            <CloseIcon />
+         </button>
+      </div>
+   );
+}
+
+// One program in the picker (expired programs are visible but not selectable)
+function ProgramChoice({ program, checked, onSelect }) {
+   const expired = isExpired(program);
+   const expiring = program.validity_status === 'expiring';
+   const meta = programMetaItems(program);
+
+   return (
+      <label
+         className={`referralChoice ${expired ? 'referralChoiceDisabled' : ''}`}
+         title={expired ? 'Not available for new referrals until the registration is renewed' : undefined}
+      >
+         <input
+            type='radio'
+            name='referralProgram'
+            value={program.id}
+            checked={checked}
+            onChange={onSelect}
+            disabled={expired}
+         />
+         <span className='referralChoiceBody'>
+            <span className='referralChoiceText'>
+               <span className='referralChoiceTop'>
+                  <span className='referralChoiceName'>{programName(program)}</span>
+                  {expired && (
+                     <span className='referralRegBadge referralRegExpired'>Registration expired</span>
+                  )}
+                  {expiring && (
+                     <span className='referralRegBadge referralRegExpiring'>Expiring soon</span>
+                  )}
+               </span>
+               {meta.length > 0 && (
+                  <span className='referralChoiceMeta'>
+                     {meta.map((item) => (
+                        <span key={item}>{item}</span>
+                     ))}
+                  </span>
+               )}
+            </span>
+         </span>
+      </label>
+   );
 }
 
 
@@ -136,6 +239,7 @@ function BarangayReferralManagement() {
    const [osyOptions, setOsyOptions] = useState([]);
    const [selectedOsy, setSelectedOsy] = useState(null);
    const [programs, setPrograms] = useState([]);
+   const [programSearch, setProgramSearch] = useState('');
    const [programId, setProgramId] = useState('');
    const [remarks, setRemarks] = useState('');
    const [formError, setFormError] = useState('');
@@ -155,6 +259,13 @@ function BarangayReferralManagement() {
    // Only the newest list request may update the page
    const latestRequest = useRef(0);
    const noticeTimer = useRef(null);
+
+   // Program picker: filtered by the search, expired programs last
+   const programTerm = programSearch.trim().toLowerCase();
+   const programChoices = programs
+      .filter((p) => matchesProgram(p, programTerm))
+      .sort((a, b) => Number(isExpired(a)) - Number(isExpired(b)));
+   const selectedProgram = programs.find((p) => String(p.id) === String(programId));
 
    /* ---- data loading ---- */
 
@@ -210,7 +321,7 @@ function BarangayReferralManagement() {
       };
    }, [osySearch, showModal]);
 
-   // Training programs, loaded once each time the create modal opens
+   // Training programs, loaded each time the create modal opens
    useEffect(() => {
       if (!showModal) return undefined;
 
@@ -270,6 +381,7 @@ function BarangayReferralManagement() {
       setOsySearch('');
       setOsyOptions([]);
       setSelectedOsy(null);
+      setProgramSearch('');
       setProgramId('');
       setRemarks('');
       setFormError('');
@@ -300,8 +412,7 @@ function BarangayReferralManagement() {
       setDeleteTarget(target);
    };
 
-   // While any modal is open: lock the page behind it, and let Escape close it
-   // (but never while a save or delete is running)
+   // While a modal is open: lock the page, and Escape closes it (not while saving)
    const anyModalOpen = showModal || Boolean(deleteTarget) || Boolean(detailTarget);
    const busy = saving || deleting;
 
@@ -339,6 +450,11 @@ function BarangayReferralManagement() {
 
       if (!programId) {
          setFormError('Select a training program.');
+         return;
+      }
+
+      if (isExpired(selectedProgram)) {
+         setFormError('That program registration has expired, so it cannot take new referrals.');
          return;
       }
 
@@ -423,6 +539,15 @@ function BarangayReferralManagement() {
    const detailFields = detailTarget
       ? [
            ['Training program', detailTarget.training_program ? programName(detailTarget.training_program) : '-'],
+           ['Sector', detailTarget.training_program?.sector],
+           ['Training duration', durationText(detailTarget.training_program)],
+           ['CTPR number', detailTarget.training_program?.ctpr_number],
+           [
+              'TESDA registration',
+              isExpired(detailTarget.training_program) && detailTarget.status === 'Referred'
+                 ? 'Expired. This referral cannot be accepted until it is renewed.'
+                 : null,
+           ],
            ['Date referred', formatDate(detailTarget.created_at, true)],
            ['Reviewed by', detail?.referral?.reviewer?.name ?? (detailLoading ? 'Loading...' : '-')],
            ['Address', detailProfile?.address],
@@ -443,7 +568,6 @@ function BarangayReferralManagement() {
                   <h1>Referral Management</h1>
                   <p>Refer out-of-school youth to MAXIMA training programs and follow each referral.</p>
                </div>
-
 
                {notice && <p className='referralNotice' role='status'>{notice}</p>}
 
@@ -621,33 +745,24 @@ function BarangayReferralManagement() {
          {showModal && (
             <div className='referralModalOverlay'>
                <form
-                  className='referralModal'
+                  className='referralModal referralCreateModal'
                   role='dialog'
                   aria-modal='true'
                   aria-labelledby='referralModalTitle'
                   onSubmit={submitReferral}
                   noValidate
                >
-                  <div className='referralModalHeader'>
-                     <div>
-                        <h2 id='referralModalTitle'>Create referral</h2>
-                        <p>Refer an OSY to a MAXIMA training program.</p>
-                     </div>
-                     <button
-                        type='button'
-                        className='referralIconBtn'
-                        onClick={closeModal}
-                        disabled={saving}
-                        aria-label='Close'
-                     >
-                        <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-                           <line x1='18' y1='6' x2='6' y2='18' />
-                           <line x1='6' y1='6' x2='18' y2='18' />
-                        </svg>
-                     </button>
-                  </div>
+                  <ModalHeader
+                     id='referralModalTitle'
+                     title='Create referral'
+                     subtitle='Refer an OSY to a MAXIMA training program.'
+                     onClose={closeModal}
+                     closeDisabled={saving}
+                  />
 
                   <div className='referralModalBody'>
+
+                     {/* OSY */}
                      <div className='referralField'>
                         {selectedOsy ? (
                            <>
@@ -681,15 +796,12 @@ function BarangayReferralManagement() {
                               </label>
                               <input
                                  id='osySearch'
-                                 className='referralInput'
+                                 className='referralInput referralInputSearch'
                                  type='search'
                                  placeholder='Search OSY by name'
                                  value={osySearch}
                                  onChange={(e) => setOsySearch(e.target.value)}
-                                 onKeyDown={(e) => {
-                                    // Enter here must not submit the form
-                                    if (e.key === 'Enter') e.preventDefault();
-                                 }}
+                                 onKeyDown={blockEnter}
                                  autoFocus
                               />
                               <ul className='referralOptionList'>
@@ -717,10 +829,27 @@ function BarangayReferralManagement() {
                         )}
                      </div>
 
+                     {/* Training program */}
                      <div className='referralField'>
-                        <span className='referralLabel' id='referralProgramLabel'>
-                           Training program<span className='referralRequired'>*</span>
-                        </span>
+                        <div className='referralFieldHead'>
+                           <label htmlFor='programSearch' id='referralProgramLabel'>
+                              Training program<span className='referralRequired'>*</span>
+                           </label>
+                           {programs.length > 0 && (
+                              <span className='referralFieldHint'>
+                                 {programChoices.length} of {programs.length}
+                              </span>
+                           )}
+                        </div>
+                        <input
+                           id='programSearch'
+                           className='referralInput referralInputSearch'
+                           type='search'
+                           placeholder='Search by name, sector or CTPR number'
+                           value={programSearch}
+                           onChange={(e) => setProgramSearch(e.target.value)}
+                           onKeyDown={blockEnter}
+                        />
                         <div
                            className='referralChoiceList'
                            role='radiogroup'
@@ -729,21 +858,26 @@ function BarangayReferralManagement() {
                            {programs.length === 0 && (
                               <p className='referralOptionEmpty'>No training programs available.</p>
                            )}
-                           {programs.map((pr) => (
-                              <label key={pr.id} className='referralChoice'>
-                                 <input
-                                    type='radio'
-                                    name='referralProgram'
-                                    value={pr.id}
-                                    checked={String(programId) === String(pr.id)}
-                                    onChange={() => setProgramId(pr.id)}
-                                 />
-                                 <span className='referralChoiceBody'>{programName(pr)}</span>
-                              </label>
+                           {programs.length > 0 && programChoices.length === 0 && (
+                              <p className='referralOptionEmpty'>No programs match your search.</p>
+                           )}
+                           {programChoices.map((pr) => (
+                              <ProgramChoice
+                                 key={pr.id}
+                                 program={pr}
+                                 checked={String(programId) === String(pr.id)}
+                                 onSelect={() => setProgramId(pr.id)}
+                              />
                            ))}
                         </div>
+                        {selectedProgram && (
+                           <p className='referralSelectedHint'>
+                              Selected: <strong>{programName(selectedProgram)}</strong>
+                           </p>
+                        )}
                      </div>
 
+                     {/* Remarks */}
                      <div className='referralField'>
                         <label htmlFor='referralRemarks'>Remarks (optional)</label>
                         <textarea
@@ -782,23 +916,12 @@ function BarangayReferralManagement() {
                   aria-modal='true'
                   aria-labelledby='referralDetailTitle'
                >
-                  <div className='referralModalHeader'>
-                     <div>
-                        <h2 id='referralDetailTitle'>Referral details</h2>
-                        <p>Review this referral and its status history.</p>
-                     </div>
-                     <button
-                        type='button'
-                        className='referralIconBtn'
-                        onClick={closeDetailModal}
-                        aria-label='Close'
-                     >
-                        <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-                           <line x1='18' y1='6' x2='6' y2='18' />
-                           <line x1='6' y1='6' x2='18' y2='18' />
-                        </svg>
-                     </button>
-                  </div>
+                  <ModalHeader
+                     id='referralDetailTitle'
+                     title='Referral details'
+                     subtitle='Review this referral and its status history.'
+                     onClose={closeDetailModal}
+                  />
 
                   <div className='referralModalBody'>
                      <div className='referralDetailTop'>
@@ -883,24 +1006,13 @@ function BarangayReferralManagement() {
                   aria-modal='true'
                   aria-labelledby='referralDeleteTitle'
                >
-                  <div className='referralModalHeader'>
-                     <div>
-                        <h2 id='referralDeleteTitle'>Delete referral</h2>
-                        <p>This cannot be undone.</p>
-                     </div>
-                     <button
-                        type='button'
-                        className='referralIconBtn'
-                        onClick={closeDeleteModal}
-                        disabled={deleting}
-                        aria-label='Close'
-                     >
-                        <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-                           <line x1='18' y1='6' x2='6' y2='18' />
-                           <line x1='6' y1='6' x2='18' y2='18' />
-                        </svg>
-                     </button>
-                  </div>
+                  <ModalHeader
+                     id='referralDeleteTitle'
+                     title='Delete referral'
+                     subtitle='This cannot be undone.'
+                     onClose={closeDeleteModal}
+                     closeDisabled={deleting}
+                  />
 
                   <div className='referralModalBody'>
                      <p className='referralConfirmText'>

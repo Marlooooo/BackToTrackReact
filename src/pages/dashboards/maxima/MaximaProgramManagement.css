@@ -893,3 +893,292 @@
       padding-right: 20px;
    }
 }
+/* Flyer layout additions */
+.programManagementAddDiv {
+   flex-wrap: wrap;
+}
+
+.programSectorFilter {
+   max-width: 240px;
+   text-overflow: ellipsis;
+}
+
+.programManagementActions {
+   margin-left: auto;
+   display: flex;
+   gap: 10px;
+}
+
+.programManagementActions .programAddBtn {
+   margin-left: 0;
+}
+
+.programPostingBtn {
+   border: 1px solid #DCE6DE;
+   background: #FFFFFF;
+   border-radius: 9px;
+   padding: 10px 20px;
+   font-size: 13.5px;
+   font-weight: 600;
+   color: #3D4A3F;
+   cursor: pointer;
+   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.programPostingBtn:hover {
+   background: #F1F4F1;
+   border-color: #C7D4C9;
+}
+
+/* Default requirements card */
+.pmgmtReqCard {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   padding: 16px 20px;
+   background: #FFFFFF;
+   border: 1px solid #E3E9E3;
+   border-radius: 14px;
+}
+
+.pmgmtReqCardTitle {
+   display: block;
+   font-size: 11.5px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
+}
+
+.pmgmtReqChips {
+   margin: 0;
+   padding: 0;
+   list-style: none;
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+}
+
+.pmgmtReqChips li {
+   padding: 5px 12px;
+   border-radius: 999px;
+   background: #EAF1EC;
+   color: #2F6E4F;
+   font-size: 12.5px;
+   font-weight: 600;
+   font-family: "Nunito", sans-serif;
+}
+
+/* Grouped table */
+.programTableWrap {
+   overflow-x: auto;
+}
+
+.programTable tbody tr.programTable__sectorRow:hover {
+   background: #F3F8F4;
+}
+
+.programTable__sectorRow td {
+   padding: 10px 22px;
+   background: #F3F8F4;
+   color: #2F6E4F;
+   font-size: 12px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   font-family: "Open Sans", sans-serif;
+}
+
+.programTable__sectorCount {
+   margin-left: 10px;
+   padding: 2px 9px;
+   border-radius: 999px;
+   background: #FFFFFF;
+   color: #2F6E4F;
+   font-size: 11px;
+}
+
+.programTable__nameText {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+}
+
+.programTable__sub {
+   font-size: 12px;
+   color: #94A092;
+}
+
+/* Validity badges */
+.pmgmtValidityValid {
+   background: #E3F0E7;
+   color: #2F6E4F;
+}
+
+.pmgmtValidityExpiring {
+   background: #FBF0DD;
+   color: #96701E;
+}
+
+.pmgmtValidityExpired {
+   background: #FBEBEB;
+   color: #A23E3E;
+}
+
+.programTable .pmgmtStatus {
+   margin-top: 4px;
+}
+
+/* Date inputs in the form */
+.pmgmtForm input[type="date"] {
+   font-family: "Nunito", sans-serif;
+   font-size: 14px;
+   font-weight: 400;
+   padding: 10px 12px;
+   border: 1px solid #DCE6DE;
+   border-radius: 9px;
+   color: #16231C;
+   background: #FFFFFF;
+   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pmgmtForm input[type="date"]:focus {
+   outline: none;
+   border-color: #2F6E4F;
+   box-shadow: 0 0 0 3px rgba(47, 110, 79, 0.15);
+}
+
+/* Posting modal */
+.pmgmtModalXL {
+   max-width: 920px;
+}
+
+.pmgmtPostingBody {
+   flex: 1;
+   min-height: 0;
+   padding: 22px 28px;
+   overflow-y: auto;
+   display: flex;
+   flex-direction: column;
+   gap: 22px;
+}
+
+.pmgmtPostingGroup h3,
+.pmgmtPostingReq h3 {
+   margin: 0 0 8px;
+   font-size: 13px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
+}
+
+.pmgmtPostingTable {
+   width: 100%;
+   border-collapse: collapse;
+   font-size: 13px;
+}
+
+.pmgmtPostingTable th {
+   text-align: left;
+   padding: 9px 12px;
+   background: #2F3A33;
+   color: #FFFFFF;
+   font-size: 11.5px;
+   font-weight: 600;
+   text-transform: uppercase;
+   letter-spacing: 0.03em;
+   font-family: "Open Sans", sans-serif;
+}
+
+.pmgmtPostingTable td {
+   padding: 9px 12px;
+   border-bottom: 1px solid #EEF2EE;
+   color: #29332C;
+   font-family: "Nunito", sans-serif;
+}
+
+.pmgmtPostingReq {
+   padding: 16px 20px;
+   border: 1px solid #E3E9E3;
+   border-radius: 12px;
+   background: #FAFBF9;
+}
+
+.pmgmtPostingReq ul {
+   margin: 0;
+   padding-left: 20px;
+   color: #29332C;
+   font-size: 13.5px;
+   line-height: 1.7;
+   font-family: "Nunito", sans-serif;
+}
+
+@media (max-width: 640px) {
+   .programManagementActions {
+      margin-left: 0;
+      width: 100%;
+   }
+
+   .programSectorFilter {
+      max-width: none;
+   }
+
+   .pmgmtPostingBody {
+      padding-left: 20px;
+      padding-right: 20px;
+   }
+}
+/* Time inputs + class day chips */
+.pmgmtForm input[type="time"] {
+   font-family: "Nunito", sans-serif;
+   font-size: 14px;
+   font-weight: 400;
+   padding: 10px 12px;
+   border: 1px solid #DCE6DE;
+   border-radius: 9px;
+   color: #16231C;
+   background: #FFFFFF;
+   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pmgmtForm input[type="time"]:focus {
+   outline: none;
+   border-color: #2F6E4F;
+   box-shadow: 0 0 0 3px rgba(47, 110, 79, 0.15);
+}
+
+.pmgmtDays {
+   display: grid;
+   grid-template-columns: repeat(7, 1fr);
+   gap: 8px;
+}
+
+.pmgmtDay {
+   padding: 10px 0;
+   border: 1px solid #DCE6DE;
+   border-radius: 9px;
+   background: #FFFFFF;
+   color: #3D4A3F;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 500;
+   cursor: pointer;
+   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pmgmtDay:hover {
+   background: #F1F4F1;
+}
+
+.pmgmtDayActive {
+   background: #2F6E4F;
+   border-color: #2F6E4F;
+   color: #FFFFFF;
+}
+
+.pmgmtDayActive:hover {
+   background: #275C42;
+}

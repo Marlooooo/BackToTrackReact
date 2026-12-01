@@ -81,6 +81,13 @@ const STATUS_LABEL = {
    'Training Started': 'Enrolled',
 };
 
+// Program registration status from the API
+const VALIDITY = {
+   valid: { label: 'Valid', className: 'referralBadgeValid' },
+   expiring: { label: 'Expiring soon', className: 'referralBadgeExpiring' },
+   expired: { label: 'Registration expired', className: 'referralBadgeExpired' },
+};
+
 const FILTERS = [
    { value: '', label: 'All' },
    { value: 'pending', label: 'Pending' },
@@ -125,6 +132,29 @@ function formatDate(value) {
    });
 }
 
+// Date only (Y-m-d), no timezone shift
+function formatProgramDate(value) {
+   if (!value) return '—';
+
+   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+   if (Number.isNaN(date.getTime())) return '—';
+
+   return date.toLocaleDateString('en-PH', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+   });
+}
+
+function formatDuration(program) {
+   const days = program?.duration_days;
+   const hours = program?.duration_hours;
+
+   if (!days && !hours) return '—';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
 
 /* -------------------------------------------------------------------------- */
 /* Small components                                                           */
@@ -159,6 +189,8 @@ function Detail({ label, value }) {
 
 function ReferralRow({ referral, onOpen }) {
    const canReview = Boolean(NEXT[referral.status]);
+   const program = referral.training_program;
+   const validity = VALIDITY[program?.validity_status];
 
    return (
       <tr>
@@ -179,7 +211,19 @@ function ReferralRow({ referral, onOpen }) {
             </div>
          </td>
 
-         <td>{programName(referral.training_program)}</td>
+         <td>
+            <div className='referralProgramCell'>
+               <span className='referralProgramName'>{programName(program)}</span>
+               {program?.sector && (
+                  <span className='referralProgramSub'>{program.sector}</span>
+               )}
+               {validity && program?.validity_status !== 'valid' && (
+                  <span className={`referralBadge ${validity.className}`}>
+                     {validity.label}
+                  </span>
+               )}
+            </div>
+         </td>
          <td>{referral.referrer?.name ?? '—'}</td>
          <td>{formatDate(referral.created_at)}</td>
 
@@ -220,7 +264,11 @@ function ReferralModal({
       (a, b) => (b === 'Rejected' ? 1 : 0) - (a === 'Rejected' ? 1 : 0)
    );
    const osy = referral.osy_profile;
-   const programFull = referral.training_program?.slots_left === 0;
+   const program = referral.training_program;
+   const programFull = program?.slots_left === 0;
+   const programExpired = program?.validity_status === 'expired';
+   const validity = VALIDITY[program?.validity_status];
+
    // Escape closes the modal (onClose ignores it while saving).
    useEffect(() => {
       function handleKeyDown(e) {
@@ -292,7 +340,7 @@ function ReferralModal({
                   <dl className='referralDetailGrid'>
                      <Detail
                         label='Program'
-                        value={programName(referral.training_program)}
+                        value={programName(program)}
                      />
                      <Detail
                         label='Referred by'
@@ -313,6 +361,58 @@ function ReferralModal({
                      <Detail
                         label='Reviewed by'
                         value={referral.reviewer?.name}
+                     />
+                  </dl>
+               </div>
+
+               {/* Program details */}
+               <div className='referralSection'>
+                  <span className='referralSectionTitle'>Training program</span>
+
+                  {programExpired && actions.includes('Accepted by Maxima') && (
+                     <div className='referralRegNotice' role='status'>
+                        The TESDA registration of this program has expired, so this referral cannot
+                        be accepted. You can still reject it.
+                     </div>
+                  )}
+
+                  <dl className='referralDetailGrid'>
+                     <Detail
+                        label='Sector'
+                        value={program?.sector}
+                     />
+                     <Detail
+                        label='Schedule'
+                        value={program?.schedule}
+                     />
+                     <Detail
+                        label='Training duration'
+                        value={formatDuration(program)}
+                     />
+                     <Detail
+                        label='Slots left'
+                        value={program ? `${program.slots_left} of ${program.slots}` : ''}
+                     />
+                     <Detail
+                        label='CTPR number'
+                        value={program?.ctpr_number}
+                     />
+                     <Detail
+                        label='Date issued'
+                        value={formatProgramDate(program?.date_issued)}
+                     />
+                     <Detail
+                        label='Valid until'
+                        value={
+                           <>
+                              {formatProgramDate(program?.valid_until)}
+                              {validity && (
+                                 <span className={`referralBadge referralBadgeInline ${validity.className}`}>
+                                    {validity.label}
+                                 </span>
+                              )}
+                           </>
+                        }
                      />
                   </dl>
                </div>
@@ -384,8 +484,8 @@ function ReferralModal({
                      type='button'
                      className={`referralBtn ${status === 'Rejected' ? 'referralBtnDanger' : 'referralBtnPrimary'}`}
                      onClick={() => onAction(status)}
-                     disabled={saving || (status !== 'Rejected' && programFull)}
-                  >
+                     disabled={saving || (status !== 'Rejected' && (programFull || programExpired))}
+                     >
                      {saving && pendingStatus === status
                         ? 'Saving…'
                         : status === 'Rejected'

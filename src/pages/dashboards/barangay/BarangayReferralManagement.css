@@ -55,14 +55,14 @@
    margin: 0;
    font-family: "Open Sans", sans-serif;
    font-size: 1.5rem;
-   font-weight: 600;
+   font-weight: 700;
    letter-spacing: -0.01em;
 }
 
 .referralManagementTopPart p {
    margin: 6px 0 0;
    color: var(--rm-muted);
-   font-size: 0.875rem;
+   font-size: 13.5px;
 }
 
 .referralNotice {
@@ -626,6 +626,43 @@
    line-height: 1.6;
 }
 
+/* Create referral modal: wider, roomier */
+.referralModal.referralCreateModal {
+   max-width: 640px;
+   max-height: min(calc(100vh - 96px), 760px);
+}
+
+.referralCreateModal .referralModalHeader {
+   padding: 20px 28px 16px;
+}
+
+.referralCreateModal .referralModalHeader h2 {
+   font-weight: 500;
+}
+
+.referralCreateModal .referralModalHeader p {
+   margin-top: 6px;
+}
+
+.referralCreateModal .referralModalBody {
+   gap: 22px;
+   padding: 20px 28px;
+   scrollbar-width: thin;
+   scrollbar-color: var(--rm-border-strong) transparent;
+}
+
+.referralCreateModal .referralModalFooter {
+   padding: 14px 28px;
+   background: var(--rm-hover);
+}
+
+.referralCreateModal .referralPrimaryBtn,
+.referralCreateModal .referralSecondaryBtn {
+   min-width: 120px;
+   font-size: 0.9rem;
+   font-weight: 500;
+}
+
 
 /* --------------------------------------------------------------------------
    Form fields (create referral)
@@ -634,6 +671,13 @@
    display: flex;
    flex-direction: column;
    gap: 10px;
+}
+
+.referralFieldHead {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 12px;
 }
 
 .referralField label,
@@ -670,7 +714,8 @@
    color: #98a2b3;
 }
 
-input#osySearch {
+/* Search box with a magnifier icon (OSY and program search) */
+.referralInputSearch {
    height: 44px;
    padding-left: 40px;
    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
@@ -685,7 +730,9 @@ textarea.referralInput {
 }
 
 
-/* OSY search results */
+/* --------------------------------------------------------------------------
+   OSY picker
+   -------------------------------------------------------------------------- */
 .referralOptionList {
    max-height: 150px;
    margin: 0;
@@ -735,7 +782,6 @@ textarea.referralInput {
    text-align: center;
 }
 
-/* Selected OSY */
 .referralSelectedOsy {
    display: flex;
    align-items: center;
@@ -758,20 +804,28 @@ textarea.referralInput {
    min-width: 0;
 }
 
-/* Training programs: two-column cards */
-.referralChoiceList {
-   display: grid;
-   grid-template-columns: repeat(2, minmax(0, 1fr));
-   gap: 10px;
-}
 
-.referralChoiceList .referralOptionEmpty {
-   grid-column: 1 / -1;
+/* --------------------------------------------------------------------------
+   Program picker (scrollable tray, one program per row)
+   -------------------------------------------------------------------------- */
+.referralChoiceList {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   max-height: 264px;
+   padding: 6px;
+   overflow-y: auto;
+   border: 1px solid var(--rm-border);
+   border-radius: 12px;
+   background: var(--rm-hover);
+   scrollbar-width: thin;
+   scrollbar-color: var(--rm-border-strong) transparent;
 }
 
 .referralChoice {
    position: relative;
    display: block;
+   flex-shrink: 0;
    cursor: pointer;
 }
 
@@ -783,24 +837,23 @@ textarea.referralInput {
 
 .referralChoiceBody {
    display: flex;
-   align-items: center;
+   align-items: flex-start;
    gap: 12px;
-   height: 100%;
    padding: 12px 14px;
-   border: 1px solid var(--rm-border-strong);
+   border: 1px solid var(--rm-border);
    border-radius: 10px;
    background: var(--rm-surface);
    box-sizing: border-box;
-   font-size: 0.875rem;
-   font-weight: 500;
    transition: border-color 0.15s ease, background 0.15s ease;
 }
 
+/* Radio circle */
 .referralChoiceBody::before {
    content: '';
    flex-shrink: 0;
    width: 16px;
    height: 16px;
+   margin-top: 2px;
    border: 2px solid var(--rm-border-strong);
    border-radius: 50%;
    background: var(--rm-surface);
@@ -815,13 +868,105 @@ textarea.referralInput {
 .referralChoice input:checked + .referralChoiceBody {
    border-color: var(--rm-primary);
    background: var(--rm-primary-soft);
-   color: var(--rm-primary-dark);
 }
 
 .referralChoice input:checked + .referralChoiceBody::before {
    border-color: var(--rm-primary);
    background: var(--rm-primary);
    box-shadow: inset 0 0 0 2px var(--rm-surface);
+}
+
+.referralChoiceText {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   gap: 3px;
+   min-width: 0;
+}
+
+.referralChoiceTop {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 4px 8px;
+}
+
+.referralChoiceName {
+   font-size: 0.9rem;
+   font-weight: 600;
+   overflow-wrap: anywhere;
+}
+
+.referralChoice input:checked + .referralChoiceBody .referralChoiceName {
+   color: var(--rm-primary-dark);
+}
+
+/* Sector, duration and CTPR number, separated by dots */
+.referralChoiceMeta {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 2px 8px;
+   color: var(--rm-muted);
+   font-size: 0.8rem;
+   font-weight: 400;
+}
+
+.referralChoiceMeta span {
+   overflow-wrap: anywhere;
+}
+
+.referralChoiceMeta span:not(:last-child)::after {
+   content: '·';
+   margin-left: 8px;
+}
+
+.referralRegBadge {
+   display: inline-block;
+   padding: 2px 9px;
+   border-radius: 999px;
+   font-size: 11px;
+   font-weight: 600;
+}
+
+.referralRegExpired {
+   background: #fbebeb;
+   color: #a23e3e;
+}
+
+.referralRegExpiring {
+   background: #fbf0dd;
+   color: #96701e;
+}
+
+/* Expired program: visible, dashed, not selectable (keep after the hover rule) */
+.referralChoiceDisabled {
+   cursor: not-allowed;
+}
+
+.referralChoiceDisabled .referralChoiceBody {
+   border-style: dashed;
+   background: var(--rm-bg);
+}
+
+.referralChoiceDisabled:hover .referralChoiceBody {
+   border-color: var(--rm-border);
+   background: var(--rm-bg);
+}
+
+.referralChoiceDisabled .referralChoiceName,
+.referralChoiceDisabled .referralChoiceMeta {
+   opacity: 0.6;
+}
+
+.referralSelectedHint {
+   margin: 0;
+   color: var(--rm-muted);
+   font-size: 0.8rem;
+}
+
+.referralSelectedHint strong {
+   color: var(--rm-primary-dark);
+   font-weight: 600;
 }
 
 
@@ -1038,7 +1183,10 @@ textarea.referralInput {
 @media (max-width: 520px) {
    .referralModalHeader,
    .referralModalBody,
-   .referralModalFooter {
+   .referralModalFooter,
+   .referralCreateModal .referralModalHeader,
+   .referralCreateModal .referralModalBody,
+   .referralCreateModal .referralModalFooter {
       padding-right: 16px;
       padding-left: 16px;
    }
@@ -1049,60 +1197,5 @@ textarea.referralInput {
 
    .referralPager {
       justify-content: center;
-   }
-
-   .referralChoiceList {
-      grid-template-columns: 1fr;
-   }
-}
-
-
-/* --------------------------------------------------------------------------
-   Create referral modal only (scoped to the <form>, so the details and
-   delete modals are not affected). Keep this last so it wins over the
-   shared modal rules above.
-   -------------------------------------------------------------------------- */
-form.referralModal {
-   max-width: 600px;
-   max-height: min(calc(100vh - 160px), 680px);
-}
-
-form.referralModal .referralModalHeader {
-   padding: 20px 28px 16px;
-}
-
-form.referralModal .referralModalHeader h2 {
-   font-weight: 500;
-}
-
-form.referralModal .referralModalHeader p {
-   margin-top: 6px;
-}
-
-form.referralModal .referralModalBody {
-   gap: 18px;
-   padding: 20px 28px;
-   scrollbar-width: thin;
-   scrollbar-color: var(--rm-border-strong) transparent;
-}
-
-form.referralModal .referralModalFooter {
-   padding: 14px 28px;
-   background: var(--rm-hover);
-}
-
-form.referralModal .referralPrimaryBtn,
-form.referralModal .referralSecondaryBtn {
-   min-width: 120px;
-   font-size: 0.9rem;
-   font-weight: 500;
-}
-
-@media (max-width: 520px) {
-   form.referralModal .referralModalHeader,
-   form.referralModal .referralModalBody,
-   form.referralModal .referralModalFooter {
-      padding-right: 16px;
-      padding-left: 16px;
    }
 }

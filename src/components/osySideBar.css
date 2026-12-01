@@ -421,3 +421,8 @@
       pointer-events: auto;
    }
 }
+@media (min-width: 769px) {
+   .osyMobileHeader {
+      display: none !important;
+   }
+}

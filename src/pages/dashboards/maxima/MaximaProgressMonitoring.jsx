@@ -111,7 +111,6 @@ const AFTER_TRAINING = [
 
 const FILTERS = [
    ['', 'All'],
-   ['Accepted by Maxima', 'Awaiting start'],
    ['Training Started', 'Ongoing'],
    ['attention', 'Needs follow-up'],
    ['Completed', 'Completed'],
@@ -131,6 +130,13 @@ const MANAGE_TABS = [
    ['documents', 'Documents'],
 ];
 
+// Program registration status from the API
+const VALIDITY = {
+   valid: { label: 'Valid', className: 'pmBadgeGood' },
+   expiring: { label: 'Expiring soon', className: 'pmBadgeWarn' },
+   expired: { label: 'Registration expired', className: 'pmBadgeBad' },
+};
+
 function labelOf(list, value) {
    return list.find(([key]) => key === value)?.[1] ?? '—';
 }
@@ -146,11 +152,44 @@ function todayLocal() {
    return `${d.getFullYear()}-${month}-${day}`;
 }
 
+// End date after N class days, counting the start date as day 1 when it is a class day
+function suggestEndDate(startDate, length, classDays) {
+   if (!startDate || !length || !classDays?.length) return '';
+   const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+   const date = new Date(`${String(startDate).slice(0, 10)}T00:00:00`);
+   if (Number.isNaN(date.getTime())) return '';
+   let counted = 0;
+   for (let i = 0; i < 3650; i++) {
+      if (classDays.includes(keys[date.getDay()])) counted++;
+      if (counted >= length) break;
+      date.setDate(date.getDate() + 1);
+   }
+   const month = String(date.getMonth() + 1).padStart(2, '0');
+   const day = String(date.getDate()).padStart(2, '0');
+   return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function formatDate(value) {
    if (!value) return '—';
    const date = new Date(value);
    if (Number.isNaN(date.getTime())) return '—';
    return date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+// Date only (Y-m-d), no timezone shift
+function formatProgramDate(value) {
+   if (!value) return '—';
+   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+   if (Number.isNaN(date.getTime())) return '—';
+   return date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatDuration(program) {
+   const days = program?.duration_days;
+   const hours = program?.duration_hours;
+   if (!days && !hours) return '—';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
 }
 
 function formatDateTime(value) {
@@ -206,6 +245,20 @@ function progressPercent(row) {
       return Math.min(100, Math.round((row.summary.training_day / row.summary.training_length) * 100));
    }
    return 0;
+}
+
+// Default, program-specific or added for one OSY
+function requirementKind(doc) {
+   if (doc.is_default) return 'Default';
+   if (doc.is_program_requirement) return 'Program';
+   return 'Custom';
+}
+
+// Extra alert for an ongoing training whose program registration expired
+function registrationAlerts(detail) {
+   return detail.status === 'Training Started' && detail.training_program?.validity_status === 'expired'
+      ? ['The TESDA registration of this program has expired']
+      : [];
 }
 
 /* ------------------------------------------------------------------ */
@@ -266,6 +319,14 @@ function StatusTag({ status }) {
    );
 }
 
+// Program registration badge (valid is hidden unless showValid is set)
+function RegistrationBadge({ program, className = '', showValid = false }) {
+   const validity = VALIDITY[program?.validity_status];
+   if (!validity) return null;
+   if (program.validity_status === 'valid' && !showValid) return null;
+   return <span className={`pmBadge ${validity.className} ${className}`}>{validity.label}</span>;
+}
+
 function ProgressBar({ row }) {
    if (row.status === 'Dropped') {
       return <span className="pmMuted">Dropped {formatDate(row.training_end_date)}</span>;
@@ -299,9 +360,22 @@ function AlertList({ alerts }) {
 }
 
 function DetailsGrid({ detail }) {
+   const program = detail.training_program;
+
    return (
       <div className="pmInfoGrid">
-         <div className="pmInfoItem"><span>Program</span><strong>{detail.training_program?.name ?? '—'}</strong></div>
+         <div className="pmInfoItem"><span>Program</span><strong>{program?.name ?? '—'}</strong></div>
+         <div className="pmInfoItem"><span>Sector</span><strong>{program?.sector || '—'}</strong></div>
+         <div className="pmInfoItem"><span>Training duration</span><strong>{formatDuration(program)}</strong></div>
+         <div className="pmInfoItem"><span>CTPR number</span><strong>{program?.ctpr_number || '—'}</strong></div>
+         <div className="pmInfoItem"><span>Schedule</span><strong>{program?.schedule || '—'}</strong></div>
+         <div className="pmInfoItem">
+            <span>Registration valid until</span>
+            <strong>
+               {formatProgramDate(program?.valid_until)}
+               <RegistrationBadge program={program} className="pmRegInline" showValid />
+            </strong>
+         </div>
          <div className="pmInfoItem"><span>Batch / class</span><strong>{detail.batch_name || '—'}</strong></div>
          <div className="pmInfoItem"><span>Venue</span><strong>{detail.venue || '—'}</strong></div>
          <div className="pmInfoItem"><span>Trainer</span><strong>{detail.trainer_name || '—'}</strong></div>
@@ -495,10 +569,11 @@ function MonitorView({ detail }) {
    const documents = detail.documents ?? [];
    const concerns = detail.concerns ?? [];
    const notes = detail.notes ?? [];
+   const programDays = detail.training_program?.duration_days;
 
    return (
       <div>
-         <AlertList alerts={s.alerts} />
+         <AlertList alerts={[...s.alerts, ...registrationAlerts(detail)]} />
 
          <div className="pmMetrics">
             <div className="pmMetric">
@@ -514,8 +589,11 @@ function MonitorView({ detail }) {
                <span className="pmMetricValue">{s.absent}</span>
             </div>
             <div className="pmMetric">
-               <span className="pmMetricLabel">Days recorded</span>
-               <span className="pmMetricValue">{s.attendance_days}</span>
+               <span className="pmMetricLabel">Class days recorded</span>
+               <span className="pmMetricValue">
+                  {s.attendance_days}
+                  {programDays ? ` / ${programDays}` : ''}
+               </span>
             </div>
          </div>
 
@@ -583,29 +661,36 @@ function MonitorView({ detail }) {
             <span className="pmMuted">{s.docs_received} of {s.docs_required} received</span>
          </div>
          <div className="pmCheckList">
-            {documents.map((doc) => (
-               <div className="pmCheckItem" key={doc.id}>
-                  <span
-                     className={`material-symbols-outlined ${
-                        doc.status === 'received' ? 'pmCheckDone' : 'pmCheckOpen'
-                     }`}
-                  >
-                     {doc.status === 'received'
-                        ? 'check_circle'
-                        : doc.status === 'not_applicable'
-                        ? 'do_not_disturb_on'
-                        : 'radio_button_unchecked'}
-                  </span>
-                  <span className="pmCheckName">{doc.name}</span>
-                  <span className="pmMuted">
-                     {doc.status === 'received'
-                        ? `Received ${formatDate(doc.received_at)}`
-                        : doc.status === 'not_applicable'
-                        ? 'Not applicable'
-                        : 'Pending'}
-                  </span>
-               </div>
-            ))}
+            {documents.map((doc) => {
+               const kind = requirementKind(doc);
+
+               return (
+                  <div className="pmCheckItem" key={doc.id}>
+                     <span
+                        className={`material-symbols-outlined ${
+                           doc.status === 'received' ? 'pmCheckDone' : 'pmCheckOpen'
+                        }`}
+                     >
+                        {doc.status === 'received'
+                           ? 'check_circle'
+                           : doc.status === 'not_applicable'
+                           ? 'do_not_disturb_on'
+                           : 'radio_button_unchecked'}
+                     </span>
+                     <span className="pmCheckName">
+                        {doc.name}
+                        <span className={`pmReqTag pmReqTag${kind}`}>{kind}</span>
+                     </span>
+                     <span className="pmMuted">
+                        {doc.status === 'received'
+                           ? `Received ${formatDate(doc.received_at)}`
+                           : doc.status === 'not_applicable'
+                           ? 'Not applicable'
+                           : 'Pending'}
+                     </span>
+                  </div>
+               );
+            })}
          </div>
 
          <div className="pmSectionGap" />
@@ -618,18 +703,45 @@ function MonitorView({ detail }) {
 /* MANAGE mode: forms                                                  */
 /* ------------------------------------------------------------------ */
 function DetailsForm({ detail, title, submitLabel, defaultStart, onSave, onCancel }) {
-   const [values, bind] = useForm({
+   const classDays = detail.summary.class_days ?? ['mon', 'tue', 'wed', 'thu', 'fri'];
+   const programDays = detail.training_program?.duration_days;
+   const startLocked = (detail.attendance?.length ?? 0) > 0;
+   const [values, bind, setValues] = useForm({
       training_start_date: detail.training_start_date ?? detail.started_on ?? (defaultStart ? todayLocal() : ''),
-      expected_end_date: detail.expected_end_date ?? '',
+      expected_end_date: detail.expected_end_date ?? (defaultStart ? suggestEndDate(todayLocal(), programDays, classDays) : ''),
       batch_name: detail.batch_name ?? '',
       venue: detail.venue ?? '',
       trainer_name: detail.trainer_name ?? '',
    });
+   const programLength = formatDuration(detail.training_program);
 
+   // Moving the start date moves the end date too, unless the end date was typed by hand
+   function changeStart(value) {
+      setValues((prev) => {
+         const wasSuggested =
+            !prev.expected_end_date ||
+            prev.expected_end_date === suggestEndDate(prev.training_start_date, programDays, classDays);
+
+         return {
+            ...prev,
+            training_start_date: value,
+            expected_end_date: wasSuggested
+               ? suggestEndDate(value, programDays, classDays)
+               : prev.expected_end_date,
+         };
+      });
+   }
    return (
       <FormShell title={title} submitLabel={submitLabel} onSubmit={() => onSave(clean(values))} onCancel={onCancel}>
          <div className="pmFormGrid">
-            <Field label="Start date"><input type="date" {...bind('training_start_date')} /></Field>
+            <Field label="Start date">
+               <input
+                  type="date"
+                  disabled={startLocked}
+                  value={values.training_start_date ?? ''}
+                  onChange={(e) => changeStart(e.target.value)}
+               />
+            </Field>
             <Field label="Expected end date"><input type="date" {...bind('expected_end_date')} /></Field>
             <Field label="Batch / class name">
                <input type="text" placeholder="e.g. Batch 3 - Evening" {...bind('batch_name')} />
@@ -637,6 +749,18 @@ function DetailsForm({ detail, title, submitLabel, defaultStart, onSave, onCance
             <Field label="Venue"><input type="text" {...bind('venue')} /></Field>
             <Field label="Trainer"><input type="text" {...bind('trainer_name')} /></Field>
          </div>
+         {detail.training_program?.schedule && (
+            <p className="pmHint">Program schedule: {detail.training_program.schedule}</p>
+         )}
+         {programDays && (
+            <p className="pmHint">
+               Training duration: {programLength}. The end date is suggested from {programDays} class days and can be changed.
+            </p>
+         )}
+         {startLocked && (
+            <p className="pmHint">The start date is locked because attendance is already recorded.</p>
+         )}
+
       </FormShell>
    );
 }
@@ -652,7 +776,7 @@ function CompleteForm({ detail, title, submitLabel, onSave, onCancel }) {
    return (
       <FormShell title={title} submitLabel={submitLabel} onSubmit={() => onSave(clean(values))} onCancel={onCancel}>
          <div className="pmFormGrid">
-            <Field label="Date completed"><input type="date" {...bind('training_end_date')} /></Field>
+            <Field label="Date completed"><input type="date" max={todayLocal()} {...bind('training_end_date')} /></Field>
             <Field label="After training (optional)">
                <select {...bind('after_training_status')}>
                   <option value="">Not yet known</option>
@@ -680,7 +804,7 @@ function DropForm({ detail, title, submitLabel, onSave, onCancel }) {
    return (
       <FormShell title={title} submitLabel={submitLabel} danger onSubmit={() => onSave(clean(values))} onCancel={onCancel}>
          <div className="pmFormGrid">
-            <Field label="Date dropped"><input type="date" {...bind('training_end_date')} /></Field>
+            <Field label="Date dropped"><input type="date" max={todayLocal()} {...bind('training_end_date')} /></Field>
             <Field label="Reason">
                <select required {...bind('drop_reason')}>
                   <option value="">Select a reason</option>
@@ -713,24 +837,16 @@ function OverviewTab({ detail, run }) {
 
    return (
       <div>
-         <AlertList alerts={detail.summary.alerts} />
+         <AlertList alerts={[...detail.summary.alerts, ...registrationAlerts(detail)]} />
 
          <div className="pmActionBar">
             <p>
-               {detail.status === 'Accepted by Maxima' &&
-                  'Accepted. Start the training once the batch begins.'}
                {detail.status === 'Training Started' &&
                   'Training is ongoing. Record attendance and notes as it goes.'}
                {detail.status === 'Completed' && 'This OSY completed the training.'}
                {detail.status === 'Dropped' && 'This OSY was dropped from the training.'}
             </p>
             <div className="pmActionButtons">
-               {detail.status === 'Accepted by Maxima' && (
-                  <>
-                     <button className="pmBtnPrimary" onClick={() => setMode('start')}>Start Training</button>
-                     <button className="pmBtnGhost" onClick={() => setMode('drop')}>Drop</button>
-                  </>
-               )}
                {detail.status === 'Training Started' && (
                   <>
                      <button className="pmBtnPrimary" onClick={() => setMode('complete')}>Mark Completed</button>
@@ -743,16 +859,6 @@ function OverviewTab({ detail, run }) {
             </div>
          </div>
 
-         {mode === 'start' && (
-            <DetailsForm
-               detail={detail}
-               title="Start Training"
-               submitLabel="Start Training"
-               defaultStart
-               onSave={(payload) => save(`${base}/start`, 'POST', payload)}
-               onCancel={cancel}
-            />
-         )}
          {mode === 'details' && (
             <DetailsForm
                detail={detail}
@@ -823,11 +929,15 @@ function AttendanceTab({ detail, run }) {
    const [busy, setBusy] = useState(false);
    const summary = detail.summary;
    const records = detail.attendance ?? [];
+   const programDays = detail.training_program?.duration_days;
    const canEdit = detail.status !== 'Accepted by Maxima';
    const minDate = (detail.started_on ?? detail.training_start_date ?? '').slice(0, 10) || undefined;
    const maxDate = detail.training_end_date && detail.training_end_date.slice(0, 10) < todayLocal()
    ? detail.training_end_date.slice(0, 10)
    : todayLocal();
+   const classDayKeys = summary.class_days ?? ['mon', 'tue', 'wed', 'thu', 'fri'];
+   const pickedDay = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${values.attendance_date}T00:00:00`).getDay()];
+   const isClassDay = !values.attendance_date || classDayKeys.includes(pickedDay);
 
    async function submit(e) {
       e.preventDefault();
@@ -855,11 +965,22 @@ function AttendanceTab({ detail, run }) {
             <div className="pmAttChip"><strong>{summary.late}</strong><span>Late</span></div>
             <div className="pmAttChip"><strong>{summary.absent}</strong><span>Absent</span></div>
             <div className="pmAttChip"><strong>{summary.excused}</strong><span>Excused</span></div>
+            {programDays && (
+               <div className="pmAttChip">
+                  <strong>{summary.attendance_days} / {programDays}</strong>
+                  <span>Class days recorded</span>
+               </div>
+            )}
          </div>
 
          {canEdit ? (
             <form className="pmForm" onSubmit={submit}>
                <h3 className="pmFormTitle">Record attendance</h3>
+               {summary.unrecorded_days > 0 && (
+                  <p className="pmHint">
+                     {summary.unrecorded_days} past class {summary.unrecorded_days === 1 ? 'day has' : 'days have'} no record yet.
+                  </p>
+               )}
                <div className="pmFormGrid">
                   <Field label="Date">
                      <input type="date" required min={minDate} max={maxDate} {...bind('attendance_date')} />
@@ -876,8 +997,13 @@ function AttendanceTab({ detail, run }) {
                      <input type="text" placeholder="e.g. sick, no transportation" {...bind('remarks')} />
                   </Field>
                </div>
+               {!isClassDay && (
+                  <p className="pmHint">
+                     That date is not a class day. Class days: {classDayKeys.map((d) => d.charAt(0).toUpperCase() + d.slice(1)).join(', ')}.
+                  </p>
+               )}
                <div className="pmFormActions">
-                  <button type="submit" className="pmBtnPrimary" disabled={busy}>
+                  <button type="submit" className="pmBtnPrimary" disabled={busy || !isClassDay}>
                      {busy ? 'Saving...' : 'Save Attendance'}
                   </button>
                </div>
@@ -1046,6 +1172,7 @@ function ConductTab({ detail, run }) {
 /* ------------------------------------------------------------------ */
 function DocRow({ doc, run }) {
    const [remarks, setRemarks] = useState(doc.remarks ?? '');
+   const kind = requirementKind(doc);
 
    useEffect(() => {
       setRemarks(doc.remarks ?? '');
@@ -1065,7 +1192,10 @@ function DocRow({ doc, run }) {
    return (
       <div className={`pmDocRow ${doc.status === 'received' ? 'pmDocRowDone' : ''}`}>
          <div className="pmDocName">
-            <span>{doc.name}</span>
+            <span>
+               {doc.name}
+               <span className={`pmReqTag pmReqTag${kind}`}>{kind}</span>
+            </span>
             {doc.status === 'received' && doc.received_at && (
                <small>Received {formatDate(doc.received_at)}</small>
             )}
@@ -1085,7 +1215,7 @@ function DocRow({ doc, run }) {
                   if ((remarks || '') !== (doc.remarks || '')) save(doc.status, remarks);
                }}
             />
-            {!doc.is_default && (
+            {kind === 'Custom' && (
                <button className="pmIconBtn pmIconBtnDanger" onClick={remove} aria-label="Remove document">
                   <span className="material-symbols-outlined">delete</span>
                </button>
@@ -1363,12 +1493,11 @@ function MaximaProgressMonitoring() {
       }
    }
 
-   const total = counts.accepted + counts.ongoing + counts.completed + counts.dropped;
+   const total = counts.ongoing + counts.completed + counts.dropped;
 
    function countFor(key) {
       switch (key) {
          case '': return total;
-         case 'Accepted by Maxima': return counts.accepted;
          case 'Training Started': return counts.ongoing;
          case 'Completed': return counts.completed;
          case 'Dropped': return counts.dropped;
@@ -1452,8 +1581,10 @@ function MaximaProgressMonitoring() {
                               {!loading && rows.length === 0 && (
                                  <tr>
                                     <td colSpan="6" className="pmEmpty">
-                                       {enrollees.length === 0
-                                          ? 'No enrolled OSY yet. They appear here once Maxima accepts a referral.'
+                                       {search.trim()
+                                          ? 'No OSY match your search.'
+                                          : enrollees.length === 0
+                                          ? 'No enrolled OSY yet. They appear here once you enroll an accepted OSY from the Enrollees page.'
                                           : 'No OSY match this filter.'}
                                     </td>
                                  </tr>
@@ -1469,6 +1600,12 @@ function MaximaProgressMonitoring() {
                                                 {row.training_program?.name ?? '—'}
                                                 {row.batch_name ? ` · ${row.batch_name}` : ''}
                                              </span>
+                                             {row.status === 'Training Started' && (
+                                                <RegistrationBadge
+                                                   program={row.training_program}
+                                                   className="pmRegBlock"
+                                                />
+                                             )}
                                              {row.summary.needs_attention && (
                                                 <span className="pmFlag">
                                                    <span className="material-symbols-outlined">flag</span>

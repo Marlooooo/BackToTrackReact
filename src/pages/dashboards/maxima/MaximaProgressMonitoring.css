@@ -1277,3 +1277,40 @@
    margin-top: 1px;
    color: #2F6E4F;
 }
+/* Program registration badges */
+.pmRegInline {
+   margin-left: 8px;
+}
+
+.pmRegBlock {
+   display: inline-block;
+   margin-top: 4px;
+}
+
+/* Requirement kind tags */
+.pmReqTag {
+   display: inline-block;
+   margin-left: 8px;
+   padding: 2px 9px;
+   border-radius: 999px;
+   font-size: 10.5px;
+   font-weight: 700;
+   letter-spacing: 0.03em;
+   text-transform: uppercase;
+   vertical-align: middle;
+}
+
+.pmReqTagDefault {
+   background: #EAF1EC;
+   color: #2F6E4F;
+}
+
+.pmReqTagProgram {
+   background: #E6EEF7;
+   color: #2F5F8F;
+}
+
+.pmReqTagCustom {
+   background: #F0F1EE;
+   color: #7C877E;
+}

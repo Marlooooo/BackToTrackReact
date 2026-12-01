@@ -865,3 +865,48 @@
       animation: none;
    }
 }
+/* Program details */
+.referralProgramCell {
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 3px;
+}
+
+.referralProgramName {
+   font-weight: 600;
+   color: #14201A;
+}
+
+.referralProgramSub {
+   font-size: 12px;
+   color: #94A092;
+}
+
+/* Registration badges */
+.referralBadgeValid {
+   background: #E3F0E7;
+   color: #2F6E4F;
+}
+
+.referralBadgeExpiring {
+   background: #FBF0DD;
+   color: #96701E;
+}
+
+.referralBadgeExpired {
+   background: #FBEBEB;
+   color: #A23E3E;
+}
+
+.referralBadgeInline {
+   margin-left: 8px;
+}
+
+.referralRegNotice {
+   padding: 0 0 0 12px;
+   font-size: 13.5px;
+   line-height: 1.5;
+   color: #7A5A17;
+   border-left: 3px solid #96701E;
+}

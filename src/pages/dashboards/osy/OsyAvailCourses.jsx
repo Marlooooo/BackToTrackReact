@@ -37,6 +37,15 @@ function IconClock() {
    );
 }
 
+function IconCalendar() {
+   return (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+         <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="2" />
+         <path d="M4 10h16M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+   );
+}
+
 function IconGrid() {
    return (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -72,12 +81,50 @@ function parseList(text) {
       .filter(Boolean);
 }
 
+// Default + extra requirements from the API
+function requirementList(course) {
+   if (Array.isArray(course.all_requirements)) return course.all_requirements;
+   return parseList(course.requirements);
+}
+
+// Date only (Y-m-d), no timezone shift
+function formatDate(value) {
+   if (!value) return '—';
+   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+   if (Number.isNaN(date.getTime())) return '—';
+   return date.toLocaleDateString('en-PH', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+   });
+}
+
+function formatDuration(course) {
+   const days = course.duration_days;
+   const hours = course.duration_hours;
+   if (!days && !hours) return '—';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
+// Open = active, has slots, registration not expired
+function isOpen(course) {
+   return (
+      course.status === 'active' &&
+      Number(course.slots_left) > 0 &&
+      course.validity_status !== 'expired'
+   );
+}
+
 function slotInfo(course) {
    const slots = Number(course.slots_left ?? 0);
-   if (course.status !== 'active') return { label: 'Not open', tone: 'closed', slots };
-   if (slots <= 0) return { label: 'Full', tone: 'closed', slots };
-   if (slots <= 5) return { label: `Only ${slots} slot${slots > 1 ? 's' : ''} left`, tone: 'low', slots };
-   return { label: `${slots} slots left`, tone: 'ok', slots };
+   if (course.validity_status === 'expired') {
+      return { label: 'Registration expired', tone: 'closed', slots, expired: true };
+   }
+   if (course.status !== 'active') return { label: 'Not open', tone: 'closed', slots, expired: false };
+   if (slots <= 0) return { label: 'Full', tone: 'closed', slots, expired: false };
+   if (slots <= 5) return { label: `Only ${slots} slot${slots > 1 ? 's' : ''} left`, tone: 'low', slots, expired: false };
+   return { label: `${slots} slots left`, tone: 'ok', slots, expired: false };
 }
 
 const FILTERS = [
@@ -101,6 +148,7 @@ function OsyAvailCourses() {
    const [error, setError] = useState(null);
    const [search, setSearch] = useState('');
    const [filter, setFilter] = useState('all');
+   const [sectorFilter, setSectorFilter] = useState('all');
    const [sort, setSort] = useState('name');
    const [layout, setLayout] = useState('grid');
    const [showPath, setShowPath] = useState(true);
@@ -174,7 +222,7 @@ function OsyAvailCourses() {
       }
    }
 
-   /** Removes ?course= from the address so a refresh doesn't reopen the course. */
+   // Removes ?course= from the address so a refresh doesn't reopen the course
    function clearCourseParam() {
       if (!searchParams.has('course')) return;
       const next = new URLSearchParams(searchParams);
@@ -217,7 +265,7 @@ function OsyAvailCourses() {
    }
 
    function readyCount(course) {
-      const reqs = parseList(course.requirements);
+      const reqs = requirementList(course);
       const done = readyMap[course.id] || [];
       return { total: reqs.length, done: reqs.filter((r) => done.includes(r)).length };
    }
@@ -249,11 +297,22 @@ function OsyAvailCourses() {
       }
    }
 
+   const sectors = useMemo(
+      () => [...new Set(courses.map((c) => c.sector).filter(Boolean))].sort(),
+      [courses]
+   );
+
    const visibleCourses = useMemo(() => {
       const term = search.trim().toLowerCase();
       let list = courses.filter((c) => {
-         if (term && !c.name?.toLowerCase().includes(term)) return false;
-         if (filter === 'open' && !(c.status === 'active' && Number(c.slots_left) > 0)) return false;
+         if (
+            term &&
+            !(c.name?.toLowerCase().includes(term) || c.ctpr_number?.toLowerCase().includes(term))
+         ) {
+            return false;
+         }
+         if (sectorFilter !== 'all' && c.sector !== sectorFilter) return false;
+         if (filter === 'open' && !isOpen(c)) return false;
          if (filter === 'tesda' && !c.tesda_accredited) return false;
          if (filter === 'saved' && !savedIds.includes(c.id)) return false;
          return true;
@@ -263,16 +322,26 @@ function OsyAvailCourses() {
          return (a.name ?? '').localeCompare(b.name ?? '');
       });
       return list;
-   }, [courses, search, filter, sort, savedIds]);
+   }, [courses, search, filter, sectorFilter, sort, savedIds]);
 
-   const openCount = courses.filter((c) => c.status === 'active' && Number(c.slots_left) > 0).length;
+   const openCount = courses.filter(isOpen).length;
    const tesdaCount = courses.filter((c) => c.tesda_accredited).length;
    const savedCount = courses.filter((c) => savedIds.includes(c.id)).length;
 
    const info = viewTarget ? slotInfo(viewTarget) : null;
-   const requirements = viewTarget ? parseList(viewTarget.requirements) : [];
+   const requirements = viewTarget ? requirementList(viewTarget) : [];
    const viewReady = viewTarget ? readyCount(viewTarget) : { total: 0, done: 0 };
    const viewReadyPct = viewReady.total > 0 ? Math.round((viewReady.done / viewReady.total) * 100) : 0;
+   const hasRegistration = viewTarget
+      ? Boolean(
+           viewTarget.sector ||
+           viewTarget.duration_days ||
+           viewTarget.duration_hours ||
+           viewTarget.ctpr_number ||
+           viewTarget.date_issued ||
+           viewTarget.valid_until
+        )
+      : false;
 
    return (
       <>
@@ -362,6 +431,20 @@ function OsyAvailCourses() {
                      ))}
                   </div>
 
+                  {sectors.length > 0 && (
+                     <select
+                        className="osyCoursesSort osyCoursesSectorFilter"
+                        value={sectorFilter}
+                        onChange={(e) => setSectorFilter(e.target.value)}
+                        aria-label="Filter by sector"
+                     >
+                        <option value="all">All sectors</option>
+                        {sectors.map((s) => (
+                           <option key={s} value={s}>{s}</option>
+                        ))}
+                     </select>
+                  )}
+
                   <select
                      className="osyCoursesSort"
                      value={sort}
@@ -418,8 +501,11 @@ function OsyAvailCourses() {
                               ? 'Tap the bookmark on a course to save it for later.'
                               : 'Try a different keyword or filter, or check back later for new programs.'}
                         </span>
-                        {(search || filter !== 'all') && (
-                           <button className="osyCoursesBtnGhost" onClick={() => { setSearch(''); setFilter('all'); }}>
+                        {(search || filter !== 'all' || sectorFilter !== 'all') && (
+                           <button
+                              className="osyCoursesBtnGhost"
+                              onClick={() => { setSearch(''); setFilter('all'); setSectorFilter('all'); }}
+                           >
                               Clear search and filters
                            </button>
                         )}
@@ -430,6 +516,7 @@ function OsyAvailCourses() {
                            const s = slotInfo(course);
                            const isSaved = savedIds.includes(course.id);
                            const ready = readyCount(course);
+                           const duration = formatDuration(course);
                            return (
                               <div
                                  id={`osyCourse-${course.id}`}
@@ -456,12 +543,20 @@ function OsyAvailCourses() {
                                  </div>
 
                                  <div className="osyCourseCard__body">
+                                    {course.sector && <span className="osyCourseSector">{course.sector}</span>}
                                     <h3>{course.name}</h3>
 
                                     <div className="osyCourseMeta">
                                        <IconClock />
                                        <span>{course.schedule || 'To be announced'}</span>
                                     </div>
+
+                                    {duration !== '—' && (
+                                       <div className="osyCourseMeta">
+                                          <IconCalendar />
+                                          <span>{duration}</span>
+                                       </div>
+                                    )}
 
                                     <span className={`osyCourseSlots osyCourseSlots--${s.tone}`}>{s.label}</span>
 
@@ -536,6 +631,37 @@ function OsyAvailCourses() {
                         </div>
                      </div>
 
+                     {hasRegistration && (
+                        <div className="osyDrawer__facts">
+                           <span className="osyDrawer__regTitle">TESDA registration</span>
+                           {viewTarget.sector && (
+                              <div className="osyDrawer__wide">
+                                 <span className="osyCourseFieldLabel">Sector</span>
+                                 <span className="osyCourseFieldValue">{viewTarget.sector}</span>
+                              </div>
+                           )}
+                           <div>
+                              <span className="osyCourseFieldLabel">Training duration</span>
+                              <span className="osyCourseFieldValue">{formatDuration(viewTarget)}</span>
+                           </div>
+                           <div>
+                              <span className="osyCourseFieldLabel">CTPR number</span>
+                              <span className="osyCourseFieldValue">{viewTarget.ctpr_number || '—'}</span>
+                           </div>
+                           <div>
+                              <span className="osyCourseFieldLabel">Date issued</span>
+                              <span className="osyCourseFieldValue">{formatDate(viewTarget.date_issued)}</span>
+                           </div>
+                           <div>
+                              <span className="osyCourseFieldLabel">Valid until</span>
+                              <span className={`osyCourseFieldValue ${info.expired ? 'osyCourseFieldValue--expired' : ''}`}>
+                                 {formatDate(viewTarget.valid_until)}
+                                 {info.expired && ' (expired)'}
+                              </span>
+                           </div>
+                        </div>
+                     )}
+
                      <div className="osyDrawer__tabs" role="tablist">
                         <button role="tab" aria-selected={tab === 'about'}
                            className={tab === 'about' ? 'on' : ''} onClick={() => setTab('about')}>
@@ -559,7 +685,9 @@ function OsyAvailCourses() {
                         <>
                            {info.tone === 'closed' && (
                               <div className="osyDrawer__notice">
-                                 This course is not open right now. You can still save it and ask your SK official when it reopens.
+                                 {info.expired
+                                    ? 'The TESDA registration of this course has expired, so it cannot take new referrals right now. You can still save it and ask your SK official when it is renewed.'
+                                    : 'This course is not open right now. You can still save it and ask your SK official when it reopens.'}
                               </div>
                            )}
                            <p className="osyDrawer__hint">You don't enroll directly. Enrollment happens through a referral.</p>

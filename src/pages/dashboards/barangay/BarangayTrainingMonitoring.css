@@ -1,60 +1,14 @@
-/* ==================================================================
-   Barangay / SK: Training Monitoring
-   Every class starts with "brgy".
-   Headings = Open Sans, everything else = Nunito (page AND modal).
-   Weights: 400 / 500 / 600. Icons keep the Material Symbols font.
-   ================================================================== */
+/* Barangay training monitoring: summary cards, trainee table, record modal, and pager. All classes start with "brgy". */
 
-/* --------------------------------------------------------------------------
-   Fonts: one rule per family, applied everywhere including the modal
-   -------------------------------------------------------------------------- */
-.brgyMonitorPage,
-.brgyMonitorPage *:not(.material-symbols-outlined),
-.brgyOverlay,
-.brgyOverlay *:not(.material-symbols-outlined) {
-   font-family: "Nunito", sans-serif;
-}
+/* ---------- Page layout ---------- */
 
-.brgyMonitorPage h1,
-.brgyMonitorPage h2,
-.brgyMonitorPage h3,
-.brgyOverlay h1,
-.brgyOverlay h2,
-.brgyOverlay h3,
-.brgyMonitorPage th,
-.brgyOverlay th,
-.brgyStatValue,
-.brgyAvatar,
-.brgyMetricValue,
-.brgyChip strong,
-.brgyCardTitle,
-.brgyTimelineStatus {
-   font-family: "Open Sans", sans-serif;
-}
-
-.brgyMonitorPage .brgyStatValue,
-.brgyMonitorPage .brgyAvatar,
-.brgyOverlay .brgyAvatar,
-.brgyOverlay .brgyMetricValue,
-.brgyOverlay .brgyChip strong,
-.brgyOverlay .brgyCardTitle,
-.brgyOverlay .brgyTimelineStatus,
-.brgyMonitorPage th,
-.brgyOverlay th {
-   font-family: "Open Sans", sans-serif;
-}
-
-
-/* --------------------------------------------------------------------------
-   Page layout
-   -------------------------------------------------------------------------- */
 .brgyMonitorShell {
    display: flex;
    flex-direction: row;
    height: 100vh;
    overflow: hidden;
-   background: #f4f6fa;
-   color: #1b2536;
+   background: #F5F7F5;
+   color: #14201A;
 }
 
 .brgyMonitorMain {
@@ -62,6 +16,7 @@
    min-width: 0;
    height: 100vh;
    overflow-y: auto;
+   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .brgyMonitorPage {
@@ -74,20 +29,19 @@
    min-height: 100vh;
    margin: 0 auto;
    padding: 32px 40px 48px;
-   background: #f4f6fa;
-   color: #1b2536;
+   background: #F5F7F5;
+   color: #14201A;
    -webkit-font-smoothing: antialiased;
 }
 
 .brgyMuted {
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Page heading ---------- */
 
-/* --------------------------------------------------------------------------
-   Page heading
-   -------------------------------------------------------------------------- */
 .brgyMonitorPage .brgyPageHead {
    display: block;
    margin: 0;
@@ -98,25 +52,25 @@
 }
 
 .brgyMonitorPage .brgyPageTitle {
-   margin: 0;
-   font-size: 1.5rem;
-   font-weight: 600;
-   letter-spacing: -0.01em;
-   color: #1b2536;
+   margin: 0 0 4px;
+   font-size: 24px;
+   font-weight: 700;
+   color: #14201A;
+   letter-spacing: -0.015em;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyMonitorPage .brgyPageSubtitle {
-   margin: 6px 0 0;
-   font-size: 0.875rem;
+   margin: 0;
+   font-size: 13.5px;
    font-weight: 400;
    line-height: 1.5;
-   color: #667085;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Summary cards (they double as filters) ---------- */
 
-/* --------------------------------------------------------------------------
-   Summary cards (they double as filters)
-   -------------------------------------------------------------------------- */
 .brgyStatGrid {
    display: grid;
    grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -128,18 +82,18 @@
    display: flex;
    flex-direction: column;
    gap: 4px;
-   padding: 20px 24px;
-   border: 1px solid #e3e7ee;
-   border-radius: 12px;
-   background: #ffffff;
-   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-   font: inherit;
+   padding: 18px 20px;
+   border: 1px solid #E3E9E3;
+   border-radius: 16px;
+   background: #FFFFFF;
+   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
    color: inherit;
    text-align: left;
    cursor: pointer;
    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
+/* Colored accent bar on the left; each card gets its own color by position */
 .brgyStatCard::before {
    content: '';
    position: absolute;
@@ -148,58 +102,58 @@
    left: 0;
    width: 4px;
    border-radius: 0 4px 4px 0;
-   background: #475467;
+   background: #7C877E;
 }
 
-.brgyStatCard:nth-child(2)::before { background: #1d4ed8; }
-.brgyStatCard:nth-child(3)::before { background: #b45309; }
-.brgyStatCard:nth-child(4)::before { background: #15803d; }
-.brgyStatCard:nth-child(5)::before { background: #b91c1c; }
+.brgyStatCard:nth-child(2)::before { background: #2F5F8F; }
+.brgyStatCard:nth-child(3)::before { background: #96701E; }
+.brgyStatCard:nth-child(4)::before { background: #2F6E4F; }
+.brgyStatCard:nth-child(5)::before { background: #A23E3E; }
 
 .brgyStatCard:hover {
-   border-color: #c9d1de;
-   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+   border-color: #BFD3C6;
+   box-shadow: 0 4px 12px rgba(20, 32, 26, 0.08);
    transform: translateY(-1px);
 }
 
 .brgyStatCardActive,
 .brgyStatCardActive:hover {
-   border-color: #1d4ed8;
-   box-shadow: 0 0 0 1px #1d4ed8;
+   border-color: #2F6E4F;
+   box-shadow: 0 0 0 1px #2F6E4F;
    transform: none;
 }
 
 .brgyStatLabel {
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #667085;
+   color: #7C877E;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyStatValue {
-   font-size: 2.25rem;
+   font-size: 36px;
    font-weight: 600;
    line-height: 1.1;
-   color: #1b2536;
+   color: #14201A;
    font-variant-numeric: tabular-nums;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyStatCardAlert .brgyStatValue {
-   color: #b91c1c;
+   color: #A23E3E;
 }
 
+/* ---------- Panel + toolbar ---------- */
 
-/* --------------------------------------------------------------------------
-   Panel + toolbar
-   -------------------------------------------------------------------------- */
 .brgyPanel {
    display: flex;
    flex-direction: column;
    min-height: 0;
    overflow: hidden;
-   border: 1px solid #e3e7ee;
-   border-radius: 12px;
-   background: #ffffff;
-   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+   border: 1px solid #E3E9E3;
+   border-radius: 16px;
+   background: #FFFFFF;
+   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
 }
 
 .brgyToolbar {
@@ -210,18 +164,19 @@
    gap: 12px;
    min-height: 64px;
    padding: 12px 20px;
-   border-bottom: 1px solid #e3e7ee;
+   border-bottom: 1px solid #EEF2EE;
 }
 
 .brgyResultCount {
    margin: 0;
-   font-size: 0.875rem;
-   color: #667085;
+   font-size: 13.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyResultCount strong {
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
 }
 
 .brgyToolbarRight {
@@ -234,12 +189,12 @@
    max-width: 220px;
    height: 42px;
    padding: 0 12px;
-   border: 1px solid #c9d1de;
+   border: 1px solid #DCE6DE;
    border-radius: 10px;
-   background: #ffffff;
-   font: inherit;
-   font-size: 0.875rem;
-   color: #1b2536;
+   background: #FFFFFF;
+   font-size: 13.5px;
+   color: #14201A;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -253,15 +208,15 @@
    height: 42px;
    padding: 0 12px;
    box-sizing: border-box;
-   border: 1px solid #c9d1de;
+   border: 1px solid #DCE6DE;
    border-radius: 10px;
-   background: #ffffff;
+   background: #FFFFFF;
    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .brgySearch .material-symbols-outlined {
    font-size: 20px;
-   color: #667085;
+   color: #7C877E;
    pointer-events: none;
 }
 
@@ -273,26 +228,24 @@
    border: none;
    outline: none;
    background: transparent;
-   font: inherit;
-   font-size: 0.875rem;
-   color: #1b2536;
+   font-size: 13.5px;
+   color: #14201A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgySearch input::placeholder {
-   color: #98a2b3;
+   color: #94A092;
 }
 
 .brgySelect:focus,
 .brgySearch:focus-within {
-   border-color: #1d4ed8;
+   border-color: #2F6E4F;
    outline: none;
-   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+   box-shadow: 0 0 0 3px rgba(47, 110, 79, 0.15);
 }
 
+/* ---------- Table ---------- */
 
-/* --------------------------------------------------------------------------
-   Table
-   -------------------------------------------------------------------------- */
 .brgyTableWrap {
    flex: 1;
    min-height: 0;
@@ -309,24 +262,26 @@
    position: sticky;
    top: 0;
    z-index: 1;
-   padding: 12px 20px;
-   border-bottom: 1px solid #e3e7ee;
-   background: #f4f6fa;
-   font-size: 0.75rem;
+   padding: 14px 20px;
+   border-bottom: 1px solid #EEF2EE;
+   background: #FBFCFB;
+   text-align: left;
+   white-space: nowrap;
+   font-size: 12px;
    font-weight: 600;
    letter-spacing: 0.04em;
    text-transform: uppercase;
-   color: #667085;
-   text-align: left;
-   white-space: nowrap;
+   color: #7C877E;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyTable td {
-   padding: 14px 20px;
-   border-top: 1px solid #e3e7ee;
-   font-size: 0.85rem;
-   color: #1b2536;
+   padding: 13px 20px;
+   border-top: 1px solid #F1F4F1;
+   font-size: 13.5px;
+   color: #29332C;
    vertical-align: middle;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyTable tbody tr:first-child td {
@@ -338,7 +293,7 @@
 }
 
 .brgyTable tbody tr:hover {
-   background: #fafbfd;
+   background: #FAFBF9;
 }
 
 .brgyTable td.brgyActionCell {
@@ -350,24 +305,24 @@
 .brgyTable td.brgyEmptyCell {
    padding: 56px 24px;
    text-align: center;
-   color: #667085;
+   color: #62705F;
 }
 
+/* Attendance rate colors: good, warning, low */
 .brgyRateGood,
 .brgyRateWarn,
 .brgyRateLow {
    font-weight: 600;
    font-variant-numeric: tabular-nums;
+   font-family: "Nunito", sans-serif;
 }
 
-.brgyRateGood { color: #15803d; }
-.brgyRateWarn { color: #b45309; }
-.brgyRateLow  { color: #b91c1c; }
+.brgyRateGood { color: #2F6E4F; }
+.brgyRateWarn { color: #96701E; }
+.brgyRateLow  { color: #A23E3E; }
 
+/* ---------- Person cell (avatar, name, flag) ---------- */
 
-/* --------------------------------------------------------------------------
-   Person cell
-   -------------------------------------------------------------------------- */
 .brgyPerson {
    display: flex;
    align-items: center;
@@ -381,30 +336,33 @@
    width: 38px;
    height: 38px;
    border-radius: 50%;
-   background: #e8eefc;
-   font-size: 0.8rem;
+   background: #E3F0E7;
+   font-size: 13px;
    font-weight: 600;
-   color: #1d4ed8;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyAvatarLg {
    width: 52px;
    height: 52px;
-   font-size: 1.05rem;
+   font-size: 17px;
 }
 
 .brgyPersonName {
    display: block;
-   font-size: 0.9rem;
+   font-size: 14px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyPersonSub {
    display: block;
    margin-top: 1px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyFlag {
@@ -414,45 +372,43 @@
    margin-top: 6px;
    padding: 2px 8px 2px 6px;
    border-radius: 999px;
-   background: #fdeaea;
-   font-size: 0.75rem;
+   background: #FBEBEB;
+   font-size: 12px;
    font-weight: 600;
-   color: #b91c1c;
+   color: #A23E3E;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyFlag .material-symbols-outlined {
    font-size: 14px;
 }
 
+/* ---------- Status ---------- */
 
-/* --------------------------------------------------------------------------
-   Status
-   -------------------------------------------------------------------------- */
 .brgyStatusTag {
    display: inline-flex;
    align-items: center;
    gap: 8px;
-   font-size: 0.85rem;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    white-space: nowrap;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyStatusDot {
    width: 8px;
    height: 8px;
    border-radius: 50%;
-   background: #98a2b3;
+   background: #94A092;
 }
 
-.brgyDotOngoing   { background: #1d4ed8; }
-.brgyDotCompleted { background: #15803d; }
-.brgyDotDropped   { background: #b91c1c; }
+.brgyDotOngoing   { background: #2F5F8F; }
+.brgyDotCompleted { background: #2F6E4F; }
+.brgyDotDropped   { background: #A23E3E; }
 
+/* ---------- Progress bar ---------- */
 
-/* --------------------------------------------------------------------------
-   Progress bar
-   -------------------------------------------------------------------------- */
 .brgyProgress {
    min-width: 160px;
 }
@@ -461,31 +417,30 @@
    height: 6px;
    overflow: hidden;
    border-radius: 999px;
-   background: #e3e7ee;
+   background: #E3E9E3;
 }
 
 .brgyProgressFill {
    height: 100%;
    border-radius: 999px;
-   background: #1d4ed8;
+   background: #2F5F8F;
    transition: width 0.3s ease;
 }
 
 .brgyProgressFillDone {
-   background: #15803d;
+   background: #2F6E4F;
 }
 
 .brgyProgressLabel {
    display: block;
    margin-top: 6px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Badges ---------- */
 
-/* --------------------------------------------------------------------------
-   Badges
-   -------------------------------------------------------------------------- */
 .brgyBadge {
    display: inline-flex;
    align-items: center;
@@ -493,11 +448,12 @@
    padding: 4px 10px;
    border-radius: 999px;
    background: #EAF0EE;
-   font-size: 0.78rem;
+   font-size: 12.5px;
    font-weight: 600;
    text-transform: capitalize;
    color: #55665C;
    white-space: nowrap;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyBadge::before {
@@ -512,10 +468,8 @@
 .brgyBadgeWarn { background: #FBF0DD; color: #96701E; }
 .brgyBadgeBad  { background: #FBEBEB; color: #A23E3E; }
 
+/* ---------- Buttons ---------- */
 
-/* --------------------------------------------------------------------------
-   Buttons
-   -------------------------------------------------------------------------- */
 .brgyBtn {
    display: inline-flex;
    align-items: center;
@@ -523,28 +477,28 @@
    gap: 8px;
    height: 42px;
    padding: 0 18px;
-   border: 1px solid #c9d1de;
+   border: 1px solid #DCE6DE;
    border-radius: 10px;
-   background: #ffffff;
-   font: inherit;
-   font-size: 0.875rem;
+   background: #FFFFFF;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #1b2536;
+   color: #3D4A3F;
+   font-family: "Nunito", sans-serif;
    white-space: nowrap;
    cursor: pointer;
    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .brgyBtn:hover {
-   border-color: #98a2b3;
-   background: #f4f6fa;
+   border-color: #BFD3C6;
+   background: #F1F4F1;
 }
 
 .brgyBtnSm {
    height: 34px;
    padding: 0 14px;
    border-radius: 8px;
-   font-size: 0.8rem;
+   font-size: 12.5px;
 }
 
 .brgyBtn .material-symbols-outlined {
@@ -557,30 +511,30 @@
    place-items: center;
    width: 36px;
    height: 36px;
-   border: 0;
+   padding: 0;
+   border: none;
    border-radius: 8px;
    background: none;
-   color: #667085;
+   color: #66746A;
    cursor: pointer;
    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .brgyModalClose:hover {
-   background: #f4f6fa;
-   color: #1b2536;
+   background: #F1F4F1;
+   color: #14201A;
 }
 
+/* ---------- Notices ---------- */
 
-/* --------------------------------------------------------------------------
-   Notices
-   -------------------------------------------------------------------------- */
 .brgyNotice {
    display: flex;
    align-items: center;
    gap: 8px;
    padding: 10px 14px;
    border-radius: 8px;
-   font-size: 0.875rem;
+   font-size: 13.5px;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyNotice .material-symbols-outlined {
@@ -589,8 +543,8 @@
 
 .brgyNoticeError {
    margin: 16px 20px;
-   background: #fdeaea;
-   color: #b91c1c;
+   background: #FBEBEB;
+   color: #A23E3E;
 }
 
 .brgyNoticeWarn {
@@ -602,13 +556,11 @@
    display: flex;
    flex-direction: column;
    gap: 8px;
-   margin-bottom: 20px;
+   margin: 0 0 20px;
 }
 
+/* ---------- Record modal (one scrolling view) ---------- */
 
-/* --------------------------------------------------------------------------
-   Record modal (one scrolling view)
-   -------------------------------------------------------------------------- */
 .brgyOverlay {
    position: fixed;
    inset: 0;
@@ -618,8 +570,8 @@
    justify-content: center;
    box-sizing: border-box;
    padding: 16px;
-   background: rgba(16, 24, 40, 0.6);
-   color: #1b2536;
+   background: rgba(20, 32, 26, 0.6);
+   color: #14201A;
    overscroll-behavior: contain;
    animation: brgyFadeIn 0.15s ease;
 }
@@ -634,16 +586,18 @@
    max-height: calc(100dvh - 32px);
    overflow: hidden;
    border-radius: 16px;
-   background: #ffffff;
-   color: #1b2536;
-   box-shadow: 0 24px 48px rgba(16, 24, 40, 0.24);
+   background: #FFFFFF;
+   color: #14201A;
+   box-shadow: 0 24px 48px rgba(20, 32, 26, 0.24);
+   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
    animation: brgyRise 0.2s ease;
 }
 
 .brgyModalLoading {
    padding: 60px;
    text-align: center;
-   color: #667085;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyModalHead {
@@ -653,15 +607,16 @@
    justify-content: space-between;
    gap: 12px;
    padding: 20px 28px;
-   border-bottom: 1px solid #e3e7ee;
-   background: #ffffff;
+   border-bottom: 1px solid #EEF2EE;
+   background: #FFFFFF;
 }
 
 .brgyModalName {
    margin: 0;
-   font-size: 1.25rem;
+   font-size: 20px;
    font-weight: 600;
    letter-spacing: -0.01em;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyModalSub {
@@ -670,8 +625,9 @@
    align-items: center;
    gap: 4px 14px;
    margin: 4px 0 0;
-   font-size: 0.875rem;
-   color: #667085;
+   font-size: 13.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyModalBody {
@@ -680,7 +636,7 @@
    padding: 24px 28px 28px;
    overflow-y: auto;
    overscroll-behavior: contain;
-   background: #fafbfd;
+   background: #FBFCFB;
 }
 
 .brgyModalFoot {
@@ -688,20 +644,18 @@
    flex-shrink: 0;
    justify-content: flex-end;
    padding: 14px 28px;
-   border-top: 1px solid #e3e7ee;
-   background: #ffffff;
+   border-top: 1px solid #EEF2EE;
+   background: #FFFFFF;
 }
 
+/* ---------- Detail sections ---------- */
 
-/* --------------------------------------------------------------------------
-   Detail sections
-   -------------------------------------------------------------------------- */
 .brgyDetailSection {
    margin-top: 28px;
    padding: 20px 22px;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-radius: 12px;
-   background: #ffffff;
+   background: #FFFFFF;
 }
 
 .brgyDetailHead {
@@ -713,23 +667,25 @@
 
 .brgyDetailIcon {
    font-size: 20px;
-   color: #1d4ed8;
+   color: #2F6E4F;
 }
 
 .brgySectionTitle {
    margin: 0;
-   font-size: 1rem;
+   font-size: 16px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgySubHead {
    margin: 22px 0 10px;
-   font-size: 0.8rem;
+   font-size: 12.5px;
    font-weight: 600;
    letter-spacing: 0.04em;
    text-transform: uppercase;
-   color: #667085;
+   color: #7C877E;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgySpaced {
@@ -740,22 +696,21 @@
    min-width: 20px;
    padding: 1px 7px;
    border-radius: 999px;
-   background: #f4f6fa;
-   font-size: 0.75rem;
+   background: #F1F4F1;
+   font-size: 12px;
    font-weight: 600;
    text-align: center;
-   color: #667085;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyTabCountAlert {
-   background: #b91c1c;
-   color: #ffffff;
+   background: #A23E3E;
+   color: #FFFFFF;
 }
 
+/* ---------- Metrics + info grid ---------- */
 
-/* --------------------------------------------------------------------------
-   Metrics + info grid
-   -------------------------------------------------------------------------- */
 .brgyMetricGrid {
    display: grid;
    grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -764,29 +719,31 @@
 
 .brgyMetric {
    padding: 14px 16px;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-radius: 12px;
-   background: #ffffff;
+   background: #FFFFFF;
 }
 
 .brgyMetricLabel {
    display: block;
-   font-size: 0.8rem;
+   font-size: 12.5px;
    font-weight: 600;
-   color: #667085;
+   color: #7C877E;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyMetricValue {
    display: block;
    margin-top: 6px;
-   font-size: 1.35rem;
+   font-size: 22px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-variant-numeric: tabular-nums;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyMetricSmall {
-   font-size: 0.95rem;
+   font-size: 15px;
    line-height: 1.6;
 }
 
@@ -803,28 +760,28 @@
 .brgyInfoItem {
    padding: 10px 12px;
    border-radius: 10px;
-   background: #f4f6fa;
+   background: #F5F7F5;
 }
 
 .brgyInfoItem span {
    display: block;
-   font-size: 0.78rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #7C877E;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyInfoItem strong {
    display: block;
    margin-top: 2px;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    overflow-wrap: anywhere;
+   font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Attendance summary (chips, day strip, legend) ---------- */
 
-/* --------------------------------------------------------------------------
-   Attendance
-   -------------------------------------------------------------------------- */
 .brgyChipRow {
    display: grid;
    grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -833,25 +790,27 @@
 
 .brgyChip {
    padding: 14px 12px;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-radius: 12px;
-   background: #f4f6fa;
+   background: #F5F7F5;
    text-align: center;
 }
 
 .brgyChip strong {
    display: block;
-   font-size: 1.25rem;
+   font-size: 20px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
    font-variant-numeric: tabular-nums;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyChip span {
    display: block;
    margin-top: 2px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #7C877E;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyDayStrip {
@@ -867,18 +826,19 @@
    border-radius: 5px;
 }
 
-.brgyDay-present { background: #15803d; }
-.brgyDay-late    { background: #d9a53a; }
-.brgyDay-absent  { background: #b91c1c; }
-.brgyDay-excused { background: #c9d1de; }
+.brgyDay-present { background: #2F6E4F; }
+.brgyDay-late    { background: #D9A53A; }
+.brgyDay-absent  { background: #A23E3E; }
+.brgyDay-excused { background: #BFD3C6; }
 
 .brgyLegend {
    display: flex;
    flex-wrap: wrap;
    gap: 16px;
    margin-top: 12px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyLegend span {
@@ -896,7 +856,7 @@
 .brgyMiniWrap {
    max-height: 280px;
    overflow: auto;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-radius: 12px;
 }
 
@@ -909,10 +869,8 @@
    padding: 11px 16px;
 }
 
+/* ---------- Attendance table (label + table) ---------- */
 
-/* --------------------------------------------------------------------------
-   Attendance (simple label + table)
-   -------------------------------------------------------------------------- */
 .brgyAttendance {
    margin-top: 28px;
 }
@@ -928,24 +886,26 @@
 
 .brgyOverlay .brgyAttendanceTitle {
    margin: 0;
-   font-size: 0.75rem;
+   font-size: 12px;
    font-weight: 600;
    letter-spacing: 0.12em;
    text-transform: uppercase;
    color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyAttendanceSummary {
-   font-size: 0.875rem;
-   color: #667085;
+   font-size: 13.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyAttendanceWrap {
    max-height: 320px;
    overflow: auto;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #E3E9E3;
    border-radius: 12px;
-   background: #ffffff;
+   background: #FFFFFF;
 }
 
 .brgyAttendanceTable {
@@ -954,14 +914,16 @@
 
 .brgyAttendanceTable th {
    padding: 14px 20px;
-   background: #fafafa;
-   font-size: 0.75rem;
+   background: #FBFCFB;
+   font-size: 12px;
    letter-spacing: 0.06em;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyAttendanceTable td {
    padding: 16px 20px;
-   font-size: 0.9rem;
+   font-size: 14px;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyAttendanceTable tbody tr:hover {
@@ -976,10 +938,8 @@
    padding: 4px 12px;
 }
 
+/* ---------- Cards (concerns, notes) ---------- */
 
-/* --------------------------------------------------------------------------
-   Cards (concerns, notes)
-   -------------------------------------------------------------------------- */
 .brgyCardList {
    display: flex;
    flex-direction: column;
@@ -988,9 +948,9 @@
 
 .brgyCard {
    padding: 16px 18px;
-   border: 1px solid #e3e7ee;
+   border: 1px solid #EEF2EE;
    border-radius: 12px;
-   background: #fafbfd;
+   background: #FBFCFB;
 }
 
 .brgyCardTop {
@@ -1002,16 +962,18 @@
 
 .brgyCardTitle {
    display: block;
-   font-size: 0.9rem;
+   font-size: 14px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyCardMeta {
    display: block;
    margin-top: 2px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyCardMetaTop {
@@ -1020,9 +982,10 @@
 
 .brgyCardText {
    margin: 10px 0 0;
-   font-size: 0.875rem;
+   font-size: 13.5px;
    line-height: 1.6;
-   color: #1b2536;
+   color: #29332C;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyCardMetaTop + .brgyCardText {
@@ -1037,20 +1000,19 @@
    margin: 12px 0 0;
    padding: 10px 14px;
    border-radius: 8px;
-   background: #e8eefc;
-   font-size: 0.85rem;
+   background: #E6EEF7;
+   font-size: 13.5px;
    line-height: 1.55;
-   color: #1e40af;
+   color: #2F5F8F;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyReview strong {
    font-weight: 600;
 }
 
+/* ---------- Timeline ---------- */
 
-/* --------------------------------------------------------------------------
-   Timeline
-   -------------------------------------------------------------------------- */
 .brgyTimeline {
    position: relative;
    display: flex;
@@ -1066,7 +1028,7 @@
    bottom: 10px;
    left: 8px;
    width: 2px;
-   background: #e3e7ee;
+   background: #E3E9E3;
 }
 
 .brgyTimelineItem {
@@ -1081,58 +1043,163 @@
    flex-shrink: 0;
    width: 9px;
    height: 9px;
-   margin: 6px 0 0 0;
+   margin: 6px 0 0;
    border-radius: 50%;
-   background: #1d4ed8;
-   box-shadow: 0 0 0 3px #ffffff;
+   background: #2F6E4F;
+   box-shadow: 0 0 0 3px #FFFFFF;
 }
 
 .brgyTimelineStatus {
    display: block;
-   font-size: 0.875rem;
+   font-size: 14px;
    font-weight: 600;
-   color: #1b2536;
+   color: #14201A;
+   font-family: "Open Sans", sans-serif;
 }
 
 .brgyTimelineMeta {
    display: block;
    margin-top: 2px;
-   font-size: 0.8rem;
-   color: #667085;
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyTimelineRemarks {
    display: block;
    margin-top: 4px;
-   font-size: 0.85rem;
-   color: #1b2536;
+   font-size: 13.5px;
+   color: #29332C;
+   font-family: "Nunito", sans-serif;
 }
 
 .brgyEmptyBlock {
    padding: 32px 16px;
-   border: 1.5px dashed #c9d1de;
+   border: 1.5px dashed #DCE6DE;
    border-radius: 12px;
-   background: #fafbfd;
+   background: #FBFCFB;
    text-align: center;
-   font-size: 0.875rem;
-   color: #667085;
+   font-size: 13.5px;
+   color: #62705F;
+   font-family: "Nunito", sans-serif;
 }
 
+/* ---------- Concern actions ---------- */
 
-/* --------------------------------------------------------------------------
-   Focus states (keyboard)
-   -------------------------------------------------------------------------- */
+.brgyConcernActions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   margin-top: 12px;
+}
+
+.brgyConcernActions input {
+   flex: 1;
+   min-width: 200px;
+   padding: 8px 10px;
+   border: 1px solid #DCE6DE;
+   border-radius: 8px;
+   font-size: 13.5px;
+   font-family: "Nunito", sans-serif;
+}
+
+/* ---------- Modal tabs (View record) ---------- */
+
+.brgyModalTabs {
+   display: flex;
+   flex-shrink: 0;
+   gap: 4px;
+   padding: 0 20px;
+   border-bottom: 1px solid #EEF2EE;
+   background: #FFFFFF;
+   overflow-x: auto;
+}
+
+.brgyModalTab {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   padding: 12px 14px;
+   border: none;
+   border-bottom: 3px solid transparent;
+   background: transparent;
+   color: #66746A;
+   font-size: 14px;
+   font-weight: 600;
+   font-family: "Nunito", sans-serif;
+   white-space: nowrap;
+   cursor: pointer;
+}
+
+.brgyModalTab:hover {
+   color: #14201A;
+}
+
+.brgyModalTabActive {
+   border-bottom-color: #2F6E4F;
+   color: #14201A;
+}
+
+.brgyModalTabCount {
+   min-width: 20px;
+   padding: 1px 6px;
+   border-radius: 10px;
+   background: #E3F0E7;
+   color: #2F6E4F;
+   font-size: 12px;
+   text-align: center;
+   font-family: "Nunito", sans-serif;
+}
+
+.brgyModalTabCountAlert {
+   background: #FBEBEB;
+   color: #A23E3E;
+}
+
+/* ---------- Pager ---------- */
+
+.brgyPager {
+   display: flex;
+   flex-shrink: 0;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 12px 20px;
+   border-top: 1px solid #EEF2EE;
+}
+
+.brgyPagerBtns {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+}
+
+.brgyPagerInfo {
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
+}
+
+.brgyPagerBtns .brgyBtn:disabled,
+.brgyPagerBtns .brgyBtn:disabled:hover {
+   border-color: #DCE6DE;
+   background: #FFFFFF;
+   opacity: 0.5;
+   cursor: not-allowed;
+}
+
+/* ---------- Focus states (keyboard) ---------- */
+
 .brgyStatCard:focus-visible,
 .brgyBtn:focus-visible,
 .brgyModalClose:focus-visible {
-   outline: 2px solid #1d4ed8;
+   outline: 2px solid #2F6E4F;
    outline-offset: 2px;
 }
 
+/* ---------- Animation ---------- */
 
-/* --------------------------------------------------------------------------
-   Animation
-   -------------------------------------------------------------------------- */
 @keyframes brgyFadeIn {
    from { opacity: 0; }
    to   { opacity: 1; }
@@ -1143,27 +1210,8 @@
    to   { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-   .brgyOverlay,
-   .brgyModal {
-      animation: none;
-   }
+/* ---------- Smaller screens ---------- */
 
-   .brgyStatCard,
-   .brgyBtn,
-   .brgyProgressFill {
-      transition: none;
-   }
-
-   .brgyStatCard:hover {
-      transform: none;
-   }
-}
-
-
-/* --------------------------------------------------------------------------
-   Responsive
-   -------------------------------------------------------------------------- */
 @media (max-width: 1200px) {
    .brgyStatGrid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1251,72 +1299,26 @@
    }
 }
 
-
-.brgyConcernActions {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 8px;
-   margin-top: 12px;
+@media (max-width: 520px) {
+   .brgyPager {
+      justify-content: center;
+   }
 }
 
-.brgyConcernActions input {
-   flex: 1;
-   min-width: 200px;
-   padding: 8px 10px;
-   border: 1px solid #d0d5dd;
-   border-radius: 8px;
-   font: inherit;
-}
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+   .brgyOverlay,
+   .brgyModal {
+      animation: none;
+   }
 
-/* --------------------------------------------------------------------------
-   Modal tabs (View record)
-   -------------------------------------------------------------------------- */
-.brgyModalTabs {
-   display: flex;
-   flex-shrink: 0;
-   gap: 4px;
-   padding: 0 20px;
-   border-bottom: 1px solid #d9e4de;
-   background-color: #ffffff;
-   overflow-x: auto;
-}
+   .brgyStatCard,
+   .brgyBtn,
+   .brgyProgressFill {
+      transition: none;
+   }
 
-.brgyModalTab {
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
-   padding: 12px 14px;
-   border: none;
-   border-bottom: 3px solid transparent;
-   background-color: transparent;
-   color: #5b6f66;
-   font-family: inherit;
-   font-size: 14px;
-   font-weight: 600;
-   white-space: nowrap;
-   cursor: pointer;
-}
-
-.brgyModalTab:hover {
-   color: #1b3d31;
-}
-
-.brgyModalTabActive {
-   border-bottom-color: #1b7a56;
-   color: #1b3d31;
-}
-
-.brgyModalTabCount {
-   min-width: 20px;
-   padding: 1px 6px;
-   border-radius: 10px;
-   background-color: #e6efe9;
-   color: #1b3d31;
-   font-size: 12px;
-   text-align: center;
-}
-
-.brgyModalTabCountAlert {
-   background-color: #fde4ea;
-   color: #a61e4d;
+   .brgyStatCard:hover {
+      transform: none;
+   }
 }

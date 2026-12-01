@@ -66,6 +66,7 @@ function downloadCsv(report, programName) {
    add('Ongoing trainings', report.summary.ongoing);
    add('Completed trainings', report.summary.completed);
    add('Dropped', report.summary.dropped);
+   add('Withdrawn', report.summary.withdrawn);
    add('OSY at risk', report.summary.at_risk);
    add();
 

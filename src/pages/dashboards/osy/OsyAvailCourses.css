@@ -237,19 +237,11 @@
 }
 
 /* ---------- Toolbar ---------- */
-/* Sticky on desktop only. The negative margin cancels the padding so the
-   gap to the sections around it stays 22px while it is not stuck. */
 .osyCoursesToolbar {
-   position: sticky;
-   top: 0;
-   z-index: 5;
    display: flex;
    flex-wrap: wrap;
    align-items: center;
    gap: 12px;
-   margin: -8px 0;
-   padding: 8px 0;
-   background: #F5F7F5;
 }
 
 .osyCoursesSearchWrap {
@@ -1541,5 +1533,47 @@ body:has(.osyDrawerOverlay) {
 
    .osyCoursesStat span {
       font-size: 11px;
+   }
+}
+/* Flyer details */
+.osyCourseSector {
+   font-size: 11px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
+   overflow-wrap: anywhere;
+}
+
+.osyCoursesSectorFilter {
+   margin-left: 0;
+   max-width: 240px;
+   text-overflow: ellipsis;
+}
+
+.osyDrawer__regTitle {
+   grid-column: 1 / -1;
+   font-size: 11.5px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
+}
+
+.osyDrawer__wide {
+   grid-column: 1 / -1;
+}
+
+.osyCourseFieldValue--expired {
+   color: #B3455E;
+   font-weight: 600;
+}
+
+@media (max-width: 768px) {
+   .osyCoursesSectorFilter {
+      flex: 1 1 100%;
+      max-width: none;
    }
 }

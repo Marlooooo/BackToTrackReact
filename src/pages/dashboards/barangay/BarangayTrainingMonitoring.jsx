@@ -73,6 +73,8 @@ const AFTER_TRAINING = {
 
 const EMPTY_COUNTS = { ongoing: 0, completed: 0, dropped: 0, needs_attention: 0 };
 
+const PAGE_SIZE = 10; // enrollees shown per page
+
 // Tabs a notification link may ask for (?tab=...)
 const LINK_TABS = ['overview', 'attendance', 'assessments', 'conduct', 'concerns', 'notes', 'history'];
 
@@ -613,6 +615,7 @@ function BarangayTrainingMonitoring() {
    const [search, setSearch] = useState('');
    const [filter, setFilter] = useState('');
    const [program, setProgram] = useState('');
+   const [page, setPage] = useState(1);
 
    const [searchParams, setSearchParams] = useSearchParams();
 
@@ -739,6 +742,17 @@ function BarangayTrainingMonitoring() {
       return [...list].sort((a, b) => Number(b.summary.needs_attention) - Number(a.summary.needs_attention));
    }, [enrollees, filter, program]);
 
+   // Pagination (on the list that is already searched and filtered)
+   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pagedRows = rows.slice(pageStart, pageStart + PAGE_SIZE);
+
+   // Back to page 1 when the search or a filter changes
+   useEffect(() => {
+      setPage(1);
+   }, [search, filter, program]);
+
    return (
       <>
          <div className="brgyMonitorShell">
@@ -819,7 +833,7 @@ function BarangayTrainingMonitoring() {
                                     </td>
                                  </tr>
                               )}
-                              {rows.map((row) => (
+                              {pagedRows.map((row) => (
                                  <tr key={row.id}>
                                     <td>
                                        <div className="brgyPerson">
@@ -858,6 +872,35 @@ function BarangayTrainingMonitoring() {
                            </tbody>
                         </table>
                      </div>
+
+                     {totalPages > 1 && (
+                        <div className="brgyPager">
+                           <span className="brgyPagerInfo">
+                              Showing {pageStart + 1}-{pageStart + pagedRows.length} of {rows.length}
+                           </span>
+                           <div className="brgyPagerBtns">
+                              <button
+                                 type="button"
+                                 className="brgyBtn brgyBtnSm"
+                                 onClick={() => setPage(currentPage - 1)}
+                                 disabled={currentPage === 1}
+                              >
+                                 Previous
+                              </button>
+                              <span className="brgyPagerInfo">
+                                 Page {currentPage} of {totalPages}
+                              </span>
+                              <button
+                                 type="button"
+                                 className="brgyBtn brgyBtnSm"
+                                 onClick={() => setPage(currentPage + 1)}
+                                 disabled={currentPage === totalPages}
+                              >
+                                 Next
+                              </button>
+                           </div>
+                        </div>
+                     )}
                   </section>
                </div>
             </div>
