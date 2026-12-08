@@ -44,6 +44,8 @@ const EMPTY_STATS = {
    employed: 0,
 };
 
+const PAGE_SIZE = 10;
+
 /* Helpers */
 function labelOf(list, value) {
    return list.find(([key]) => key === value)?.[1] ?? '—';
@@ -171,6 +173,8 @@ function MaximaCompletedTrainings() {
    const [search, setSearch] = useState('');
    const [programFilter, setProgramFilter] = useState('');
    const [outcomeFilter, setOutcomeFilter] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
 
    const [selectedRow, setSelectedRow] = useState(null);
    const [detail, setDetail] = useState(null);
@@ -259,6 +263,23 @@ function MaximaCompletedTrainings() {
       });
    }, [trainings, search, programFilter, outcomeFilter]);
 
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = rows.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filters change
+   useEffect(() => {
+      setPage(1);
+   }, [search, programFilter, outcomeFilter]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
+
    const summary = detail?.summary ?? null;
    const filtersActive = Boolean(search.trim() || programFilter || outcomeFilter);
 
@@ -311,7 +332,7 @@ function MaximaCompletedTrainings() {
                      </div>
                   </div>
 
-                  <div className='ctPanel'>
+                  <div className='ctPanel' ref={panelRef}>
                      <div className='ctToolbar'>
                         <input
                            className='ctSearch'
@@ -357,6 +378,7 @@ function MaximaCompletedTrainings() {
                               : 'No results match your search or filters.'}
                         </p>
                      ) : (
+                        <>
                         <div className='ctTableWrap'>
                            <table className='ctTable'>
                               <thead>
@@ -373,7 +395,7 @@ function MaximaCompletedTrainings() {
                                  </tr>
                               </thead>
                               <tbody>
-                                 {rows.map((t) => (
+                                 {pageItems.map((t) => (
                                     <tr key={t.id}>
                                        <td>
                                           <div className='ctPerson'>
@@ -426,6 +448,36 @@ function MaximaCompletedTrainings() {
                               </tbody>
                            </table>
                         </div>
+
+                        {/* Pager */}
+                        <div className='ctPager'>
+                           <span className='ctPagerInfo'>
+                              Showing {pageStart + 1}-{pageEnd} of {rows.length}
+                           </span>
+
+                           <div className='ctPagerBtns'>
+                              <button
+                                 type='button'
+                                 className='ctPagerBtn'
+                                 disabled={currentPage === 1}
+                                 onClick={() => changePage(currentPage - 1)}
+                              >
+                                 Previous
+                              </button>
+                              <span className='ctPagerInfo'>
+                                 Page {currentPage} of {totalPages}
+                              </span>
+                              <button
+                                 type='button'
+                                 className='ctPagerBtn'
+                                 disabled={currentPage === totalPages}
+                                 onClick={() => changePage(currentPage + 1)}
+                              >
+                                 Next
+                              </button>
+                           </div>
+                        </div>
+                        </>
                      )}
                   </div>
                </div>

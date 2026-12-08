@@ -1,12 +1,6 @@
-/* =========================================================
-   OsyAvailCourses.css
-   Desktop: fixed sidebar + internal scroll.
-   Mobile (<=768px): normal document scrolling.
-   ========================================================= */
-
 /* ---------- Shell ---------- */
 .osyAvailCoursesBody {
-   --osy-mobile-nav-h: 72px; /* match your sidebar's mobile top bar / burger height */
+   --osy-mobile-nav-h: 72px; /* kept in case the sidebar styles read it */
    display: flex;
    flex-direction: row;
    align-items: flex-start;
@@ -21,7 +15,6 @@
    -webkit-tap-highlight-color: transparent;
 }
 
-/* Desktop only, so it can't fight the sidebar's mobile menu */
 @media (min-width: 769px) {
    .osyAvailCoursesBody .osySideBarDiv {
       position: sticky;
@@ -64,18 +57,6 @@
    font-family: "Nunito", sans-serif;
 }
 
-.osyCoursesHero {
-   display: flex;
-   justify-content: space-between;
-   align-items: center;
-   flex-wrap: wrap;
-   gap: 24px;
-   padding: 0;
-   border-radius: 0;
-   background: transparent;
-   box-shadow: none;
-}
-
 .osyAvailCoursesBrowseTop {
    min-width: 0;
 }
@@ -97,52 +78,7 @@
    font-family: "Nunito", sans-serif;
 }
 
-.osyCoursesHeroNote {
-   margin: 4px 0 0;
-   max-width: 560px;
-   font-size: 13.5px;
-   line-height: 1.55;
-   color: #62705F;
-   font-family: "Nunito", sans-serif;
-}
-
-/* ---------- Stat cards ---------- */
-.osyCoursesStats {
-   display: flex;
-   align-items: stretch;
-   gap: 18px;
-}
-
-.osyCoursesStat {
-   display: flex;
-   flex-direction: column;
-   justify-content: center;
-   gap: 2px;
-   min-width: 120px;
-   padding: 16px 22px;
-   box-sizing: border-box;
-   background: #FFFFFF;
-   border: 1px solid #E7ECE8;
-   border-radius: 16px;
-   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
-}
-
-.osyCoursesStat strong {
-   font-size: 26px;
-   font-weight: 600;
-   line-height: 1.1;
-   color: #14201A;
-   font-family: "Open Sans", sans-serif;
-}
-
-.osyCoursesStat span {
-   font-size: 12px;
-   letter-spacing: 0.02em;
-   color: #62705F;
-   font-family: "Nunito", sans-serif;
-}
-
-/* ---------- Referral path ---------- */
+/* ---------- How enrollment works ---------- */
 .osyCoursesPath {
    background: #FFFFFF;
    border: 1px solid #E7ECE8;
@@ -236,7 +172,7 @@
    font-family: "Nunito", sans-serif;
 }
 
-/* ---------- Toolbar ---------- */
+/* ---------- Toolbar: search, sector, sort, layout on row 1; chips on row 2 ---------- */
 .osyCoursesToolbar {
    display: flex;
    flex-wrap: wrap;
@@ -245,16 +181,19 @@
 }
 
 .osyCoursesSearchWrap {
+   order: 1;
+   flex: 1 1 220px;
+   min-width: 200px;
+   max-width: 100%;
+   height: 42px;
+   padding: 0 18px;
+   box-sizing: border-box;
    display: flex;
    align-items: center;
    gap: 10px;
    background: #FFFFFF;
    border: 1px solid #DCE6DE;
    border-radius: 999px;
-   padding: 11px 20px;
-   width: 300px;
-   max-width: 100%;
-   box-sizing: border-box;
    color: #8A968A;
 }
 
@@ -278,6 +217,8 @@
 }
 
 .osyCoursesChips {
+   order: 5;
+   flex: 1 0 100%;
    display: flex;
    flex-wrap: wrap;
    gap: 8px;
@@ -303,22 +244,34 @@
    color: #FFFFFF;
 }
 
+/* The sector filter is also a .osyCoursesSort, so it must stay below this rule */
 .osyCoursesSort {
-   margin-left: auto;
+   order: 3;
    max-width: 100%;
+   height: 42px;
+   padding: 0 16px;
    border: 1px solid #DCE6DE;
    background: #FFFFFF;
    border-radius: 999px;
-   padding: 9px 14px;
    font-size: 13px;
    color: #3D4A3F;
    cursor: pointer;
    font-family: "Nunito", sans-serif;
 }
 
+.osyCoursesSectorFilter {
+   order: 2;
+   max-width: 240px;
+   text-overflow: ellipsis;
+}
+
 .osyCoursesViewToggle {
+   order: 4;
    display: inline-flex;
+   align-items: center;
    flex-shrink: 0;
+   height: 42px;
+   box-sizing: border-box;
    background: #FFFFFF;
    border: 1px solid #DCE6DE;
    border-radius: 999px;
@@ -410,7 +363,7 @@
    font-family: "Nunito", sans-serif;
 }
 
-/* min(100%, 270px) means a card can never be wider than its container */
+/* min(100%, 270px) keeps a card from ever being wider than its container */
 .osyCoursesGrid {
    display: grid;
    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
@@ -422,7 +375,7 @@
    gap: 16px;
 }
 
-/* ---------- Card ---------- */
+/* ---------- Course card ---------- */
 .osyCourseCard {
    min-width: 0;
    background: #FFFFFF;
@@ -485,18 +438,21 @@
    filter: grayscale(0.7);
 }
 
-.osyCourseCard__badge {
-   position: absolute;
-   left: 10px;
-   top: 10px;
-   max-width: calc(100% - 64px);
-   background: #FBF0DD;
-   color: #96701E;
-   font-size: 11px;
+.osyCourseCard__imagePlaceholder {
+   width: 100%;
+   height: 100%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   background: #DCEBE1;
+}
+
+.osyCourseCard__imagePlaceholder span {
+   font-size: 14px;
    font-weight: 600;
-   padding: 4px 10px;
-   border-radius: 999px;
-   font-family: "Nunito", sans-serif;
+   letter-spacing: 0.08em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
 }
 
 .osyCourseCard__save {
@@ -520,22 +476,36 @@
    color: #FFFFFF;
 }
 
-.osyCourseCard__imagePlaceholder {
-   width: 100%;
-   height: 100%;
+/* Referral status and recommendation tags (top-left of the image) */
+.osyCourseCard__tags {
+   position: absolute;
+   left: 10px;
+   top: 10px;
    display: flex;
-   align-items: center;
-   justify-content: center;
-   background: #DCEBE1;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 6px;
+   max-width: calc(100% - 64px);
 }
 
-.osyCourseCard__imagePlaceholder span {
-   font-size: 14px;
-   font-weight: 600;
-   letter-spacing: 0.08em;
-   color: #2F6E4F;
-   font-family: "Open Sans", sans-serif;
+.osyCourseTag {
+   display: inline-block;
+   padding: 4px 10px;
+   border: 1px solid transparent;
+   border-radius: 999px;
+   font-size: 11px;
+   font-weight: 700;
+   line-height: 1.3;
+   font-family: "Nunito", sans-serif;
+   box-shadow: 0 1px 2px rgba(20, 32, 26, 0.12);
 }
+
+.osyCourseTag--rec   { background: #2F6E4F; border-color: #2F6E4F; color: #FFFFFF; }
+.osyCourseTag--wait  { background: #FBF0DD; border-color: #F0DCB4; color: #96701E; }
+.osyCourseTag--good  { background: #E3F0E7; border-color: #C7DECF; color: #1E5B3F; }
+.osyCourseTag--done  { background: #E4EDF6; border-color: #C9DAEA; color: #2F5F8F; }
+.osyCourseTag--bad   { background: #FBE3E7; border-color: #F0CACA; color: #B3455E; }
+.osyCourseTag--muted { background: #EEF1EE; border-color: #DDE2DE; color: #62705F; }
 
 .osyCourseCard__body {
    display: flex;
@@ -552,6 +522,16 @@
    font-weight: 600;
    color: #14201A;
    line-height: 1.35;
+   font-family: "Open Sans", sans-serif;
+   overflow-wrap: anywhere;
+}
+
+.osyCourseSector {
+   font-size: 11px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.05em;
+   color: #2F6E4F;
    font-family: "Open Sans", sans-serif;
    overflow-wrap: anywhere;
 }
@@ -575,26 +555,6 @@
    color: #2F6E4F;
 }
 
-.osyCourseField {
-   display: flex;
-   flex-direction: column;
-   gap: 2px;
-}
-
-.osyCourseFieldLabel {
-   font-size: 12.5px;
-   font-weight: 600;
-   color: #3D4A3F;
-   font-family: "Open Sans", sans-serif;
-}
-
-.osyCourseFieldValue {
-   font-size: 13px;
-   color: #62705F;
-   font-family: "Nunito", sans-serif;
-   overflow-wrap: anywhere;
-}
-
 .osyCourseSlots {
    align-self: flex-start;
    display: inline-flex;
@@ -616,20 +576,9 @@
    background: currentColor;
 }
 
-.osyCourseSlots--ok {
-   background: #E3F0E7;
-   color: #2F6E4F;
-}
-
-.osyCourseSlots--low {
-   background: #FBF0DD;
-   color: #96701E;
-}
-
-.osyCourseSlots--closed {
-   background: #FBE3E7;
-   color: #B3455E;
-}
+.osyCourseSlots--ok     { background: #E3F0E7; color: #2F6E4F; }
+.osyCourseSlots--low    { background: #FBF0DD; color: #96701E; }
+.osyCourseSlots--closed { background: #FBE3E7; color: #B3455E; }
 
 .osyCourseCard__foot {
    margin-top: auto;
@@ -684,7 +633,7 @@
    font-family: "Nunito", sans-serif;
 }
 
-/* ---------- List layout ---------- */
+/* List layout */
 .osyCoursesGrid--list .osyCourseCard {
    flex-direction: row;
 }
@@ -695,7 +644,7 @@
    min-height: 150px;
 }
 
-/* ---------- Drawer ---------- */
+/* ---------- Details drawer ---------- */
 .osyDrawerOverlay {
    position: fixed;
    inset: 0;
@@ -785,17 +734,6 @@
    overflow-wrap: anywhere;
 }
 
-.osyCourseTagAccredited {
-   display: inline-block;
-   padding: 3px 12px;
-   border-radius: 999px;
-   font-size: 11.5px;
-   font-weight: 600;
-   background: #FBF0DD;
-   color: #96701E;
-   font-family: "Nunito", sans-serif;
-}
-
 .osyDrawer__facts {
    display: grid;
    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -814,8 +752,40 @@
    min-width: 0;
 }
 
-/* The bottom line is an inset shadow, so the tabs can scroll sideways
-   on narrow screens without clipping the active underline. */
+.osyDrawer__regTitle {
+   grid-column: 1 / -1;
+   font-size: 11.5px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: 0.06em;
+   color: #2F6E4F;
+   font-family: "Open Sans", sans-serif;
+}
+
+.osyDrawer__wide {
+   grid-column: 1 / -1;
+}
+
+.osyCourseFieldLabel {
+   font-size: 12.5px;
+   font-weight: 600;
+   color: #3D4A3F;
+   font-family: "Open Sans", sans-serif;
+}
+
+.osyCourseFieldValue {
+   font-size: 13px;
+   color: #62705F;
+   font-family: "Nunito", sans-serif;
+   overflow-wrap: anywhere;
+}
+
+.osyCourseFieldValue--expired {
+   color: #B3455E;
+   font-weight: 600;
+}
+
+/* The tab underline is an inset shadow, so tabs can scroll sideways without clipping it */
 .osyDrawer__tabs {
    display: flex;
    gap: 22px;
@@ -1077,12 +1047,12 @@
    transition: background 0.15s ease;
 }
 
-/* Stop the page behind the drawer from scrolling (mobile uses page scroll) */
+/* Stop the page behind the drawer from scrolling */
 body:has(.osyDrawerOverlay) {
    overflow: hidden;
 }
 
-/* ---------- Hover: mouse devices only (no sticky hover after a tap) ---------- */
+/* ---------- Hover (mouse devices only) ---------- */
 @media (hover: hover) {
    .osyCoursesPath__toggle:hover {
       color: #1E5B3F;
@@ -1134,10 +1104,10 @@ body:has(.osyDrawerOverlay) {
 }
 
 /* =========================================================
-   Responsive
+   Responsive (keep these in this order: wide to narrow)
    ========================================================= */
 
-/* Narrow laptops / tablets: the sidebar takes ~250px of the width */
+/* Narrow laptops and tablets */
 @media (max-width: 1100px) {
    .osyAvailCoursesBrowse {
       padding: 28px 28px 40px;
@@ -1152,7 +1122,7 @@ body:has(.osyDrawerOverlay) {
    }
 }
 
-/* ---------- Mobile: normal page scrolling ---------- */
+/* Mobile: the page scrolls normally instead of inside the content area */
 @media (max-width: 768px) {
    .osyAvailCoursesBody {
       flex-direction: column;
@@ -1170,58 +1140,90 @@ body:has(.osyDrawerOverlay) {
       min-height: 100vh;
       min-height: 100dvh;
       overflow: visible;
-      gap: 18px;
-      padding-top: var(--osy-mobile-nav-h);
-      padding-right: 20px;
-      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
-      padding-left: 20px;
+      gap: 16px;
+      padding: 68px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+      /* notched phones in landscape (ignored where max() is unsupported) */
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
    }
 
-   /* notched phones in landscape */
-   @supports (padding: max(0px)) {
-      .osyAvailCoursesBrowse {
-         padding-left: max(20px, env(safe-area-inset-left, 0px));
-         padding-right: max(20px, env(safe-area-inset-right, 0px));
-      }
-   }
-
-   .osyCoursesHero {
-      flex-direction: column;
-      align-items: flex-start;
+   /* header */
+   .osyAvailCoursesTop {
       gap: 16px;
    }
 
    .osyAvailCoursesTop h1 {
-      font-size: 26px;
+      font-size: 24px;
    }
 
+   .osyCoursesSubtitle {
+      font-size: 13px;
+   }
+
+   /* how enrollment works: number beside the text, with a vertical line */
    .osyCoursesPath {
-      padding: 16px 18px 20px;
+      padding: 14px 16px 16px;
+      border-radius: 14px;
    }
 
-   /* The sticky toolbar would fill the screen and sit under the top bar */
-   .osyCoursesToolbar {
-      position: static;
-      margin: 0;
-      padding: 0;
-      background: transparent;
+   .osyCoursesPath__head h2 {
+      font-size: 15px;
    }
 
+   .osyCoursesPath__steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+   }
+
+   .osyCoursesPath__steps li {
+      flex-direction: row;
+      align-items: flex-start;
+   }
+
+   .osyCoursesPath__steps li:not(:last-child)::after {
+      display: block;
+      top: 32px;
+      bottom: -16px;
+      left: 13px;
+      right: auto;
+      width: 1px;
+      height: auto;
+   }
+
+   .osyCoursesPath__num {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+   }
+
+   .osyCoursesPath__steps strong {
+      line-height: 1.3;
+      padding-top: 4px;
+   }
+
+   .osyCoursesPath__steps p {
+      margin-top: 2px;
+      line-height: 1.5;
+   }
+
+   /* toolbar: search, chips (scroll sideways), sector, then sort + layout toggle */
    .osyCoursesSearchWrap {
-      width: 100%;
+      flex: 1 1 100%;
+      min-width: 0;
+      height: auto;
       min-height: 44px;
+      padding: 0 20px;
    }
 
-   /* 16px stops iOS Safari from zooming the page when the field is focused */
-   .osyCoursesSearchInput,
-   .osyCoursesSort {
+   /* 16px stops iOS Safari from zooming the page when a field is focused */
+   .osyCoursesSearchInput {
       font-size: 16px;
    }
 
-   /* chips scroll sideways in one row instead of wrapping into many rows */
    .osyCoursesChips {
+      order: 2;
       flex-wrap: nowrap;
-      width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
@@ -1237,12 +1239,25 @@ body:has(.osyDrawerOverlay) {
       min-height: 40px;
    }
 
-   /* sort and layout toggle share one row */
    .osyCoursesSort {
+      order: 4;
       flex: 1 1 0;
       min-width: 0;
+      height: auto;
       min-height: 44px;
-      margin-left: 0;
+      padding: 0 14px;
+      font-size: 16px;
+   }
+
+   .osyCoursesSectorFilter {
+      order: 3;
+      flex: 1 1 100%;
+      max-width: none;
+   }
+
+   .osyCoursesViewToggle {
+      order: 5;
+      height: auto;
    }
 
    .osyCoursesViewToggle button {
@@ -1250,15 +1265,22 @@ body:has(.osyDrawerOverlay) {
       height: 38px;
    }
 
+   /* cards and touch targets */
+   .osyCourseCard__imageWrap {
+      height: 130px;
+   }
+
+   .osyCourseCard__body {
+      padding: 14px 16px 16px;
+      gap: 10px;
+   }
+
    .osyCourseCard__save {
       width: 40px;
       height: 40px;
    }
 
-   .osyCourseViewBtn {
-      min-height: 40px;
-   }
-
+   .osyCourseViewBtn,
    .osyCoursesRetry {
       min-height: 40px;
    }
@@ -1275,24 +1297,8 @@ body:has(.osyDrawerOverlay) {
    }
 }
 
-/* ---------- Phones ---------- */
+/* Phones */
 @media (max-width: 640px) {
-   .osyCoursesStats {
-      width: 100%;
-      gap: 12px;
-   }
-
-   .osyCoursesStat {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-   }
-
-   .osyCoursesPath__steps {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 18px;
-   }
-
    .osyCoursesGrid {
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
@@ -1322,7 +1328,7 @@ body:has(.osyDrawerOverlay) {
    }
 
    .osyDrawer__scroll {
-      padding: 18px 18px;
+      padding: 18px;
    }
 
    .osyDrawer__head h2 {
@@ -1349,26 +1355,14 @@ body:has(.osyDrawerOverlay) {
    }
 }
 
-/* ---------- Very small phones (320px) ---------- */
+/* Very small phones (320px) */
 @media (max-width: 360px) {
    .osyAvailCoursesBrowse {
       padding-left: 14px;
       padding-right: 14px;
    }
 
-   .osyAvailCoursesTop h1 {
-      font-size: 23px;
-   }
-
-   .osyCoursesStat strong {
-      font-size: 22px;
-   }
-
-   .osyDrawer__scroll {
-      padding-left: 14px;
-      padding-right: 14px;
-   }
-
+   .osyDrawer__scroll,
    .osyDrawer__actions {
       padding-left: 14px;
       padding-right: 14px;
@@ -1383,14 +1377,14 @@ body:has(.osyDrawerOverlay) {
    }
 }
 
-/* ---------- Landscape phones (short screens) ---------- */
+/* Short landscape screens */
 @media (max-height: 500px) and (orientation: landscape) {
    .osyDrawer__hero {
       height: 90px;
    }
 }
 
-/* ---------- Reduced motion ---------- */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
    .osyDrawerOverlay,
    .osyDrawer,
@@ -1405,175 +1399,5 @@ body:has(.osyDrawerOverlay) {
    .osyCoursesBtnPrimary,
    .osyDrawer__progressBar span {
       transition: none;
-   }
-}
-
-
-
-
-/* =========================================================
-   Mobile polish (add at the END of the file)
-   ========================================================= */
-@media (max-width: 768px) {
-   .osyAvailCoursesBrowse {
-      padding-top: 68px;
-      gap: 16px;
-   }
-
-   .osyAvailCoursesTop {
-      gap: 16px;
-   }
-
-   .osyCoursesHero {
-      gap: 14px;
-   }
-
-   .osyAvailCoursesTop h1 {
-      font-size: 24px;
-   }
-
-   .osyCoursesSubtitle {
-      font-size: 13px;
-   }
-
-   /* This paragraph repeats the "How enrollment works" card below it */
-   .osyCoursesHeroNote {
-      display: none;
-   }
-
-   /* ---------- Stat cards: compact, centered, equal width ---------- */
-   .osyCoursesStats {
-      width: 100%;
-      gap: 10px;
-   }
-
-   .osyCoursesStat {
-      flex: 1 1 0;
-      min-width: 0;
-      align-items: center;
-      text-align: center;
-      padding: 12px 8px;
-      border-radius: 14px;
-   }
-
-   .osyCoursesStat strong {
-      font-size: 22px;
-   }
-
-   .osyCoursesStat span {
-      font-size: 11.5px;
-      line-height: 1.3;
-   }
-
-   /* ---------- How enrollment works: number beside text, not above ---------- */
-   .osyCoursesPath {
-      padding: 14px 16px 16px;
-      border-radius: 14px;
-   }
-
-   .osyCoursesPath__head h2 {
-      font-size: 15px;
-   }
-
-   .osyCoursesPath__steps {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-      margin-top: 14px;
-   }
-
-   .osyCoursesPath__steps li {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 12px;
-   }
-
-   .osyCoursesPath__steps li:not(:last-child)::after {
-      display: block;
-      top: 32px;
-      bottom: -16px;
-      left: 13px;
-      right: auto;
-      width: 1px;
-      height: auto;
-   }
-
-   .osyCoursesPath__num {
-      flex-shrink: 0;
-      position: relative;
-      z-index: 1;
-   }
-
-   .osyCoursesPath__steps strong {
-      font-size: 13.5px;
-      line-height: 1.3;
-      padding-top: 4px;
-   }
-
-   .osyCoursesPath__steps p {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      line-height: 1.5;
-   }
-
-   /* ---------- Cards a bit tighter ---------- */
-   .osyCourseCard__imageWrap {
-      height: 130px;
-   }
-
-   .osyCourseCard__body {
-      padding: 14px 16px 16px;
-      gap: 10px;
-   }
-}
-
-@media (max-width: 360px) {
-   .osyCoursesStat strong {
-      font-size: 20px;
-   }
-
-   .osyCoursesStat span {
-      font-size: 11px;
-   }
-}
-/* Flyer details */
-.osyCourseSector {
-   font-size: 11px;
-   font-weight: 700;
-   text-transform: uppercase;
-   letter-spacing: 0.05em;
-   color: #2F6E4F;
-   font-family: "Open Sans", sans-serif;
-   overflow-wrap: anywhere;
-}
-
-.osyCoursesSectorFilter {
-   margin-left: 0;
-   max-width: 240px;
-   text-overflow: ellipsis;
-}
-
-.osyDrawer__regTitle {
-   grid-column: 1 / -1;
-   font-size: 11.5px;
-   font-weight: 700;
-   text-transform: uppercase;
-   letter-spacing: 0.06em;
-   color: #2F6E4F;
-   font-family: "Open Sans", sans-serif;
-}
-
-.osyDrawer__wide {
-   grid-column: 1 / -1;
-}
-
-.osyCourseFieldValue--expired {
-   color: #B3455E;
-   font-weight: 600;
-}
-
-@media (max-width: 768px) {
-   .osyCoursesSectorFilter {
-      flex: 1 1 100%;
-      max-width: none;
    }
 }

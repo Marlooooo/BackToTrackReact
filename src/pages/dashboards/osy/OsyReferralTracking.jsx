@@ -164,6 +164,22 @@ function nextInfo(status) {
    }
 }
 
+// Training length, for example 23 days (178 hrs)
+function formatDuration(program) {
+   const days = program?.duration_days;
+   const hours = program?.duration_hours;
+   if (!days && !hours) return '';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
+// Sector, training length and CTPR number on one line
+function programMeta(program) {
+   return [program?.sector, formatDuration(program), program?.ctpr_number ? `CTPR ${program.ctpr_number}` : '']
+      .filter(Boolean)
+      .join(' · ');
+}
+
 function Stepper({ referral }) {
    const { status, history } = referral;
    const rejected = status === 'Rejected';
@@ -252,6 +268,15 @@ function Summary({ referral }) {
 
 function NextBlock({ referral }) {
    const { status, requirements } = referral;
+
+   // Waiting or accepted, but the program registration has expired
+   const registrationExpired = referral.program?.validity_status === 'expired';
+   let expiredNote = null;
+   if (registrationExpired && status === 'Referred') {
+      expiredNote = 'The TESDA registration of this program has expired, so Maxima cannot accept new referrals for it until it is renewed. Ask your barangay or SK official if you should choose another program.';
+   } else if (registrationExpired && status === 'Accepted by Maxima') {
+      expiredNote = 'The TESDA registration of this program has expired, so Maxima cannot start your training until it is renewed.';
+   }
    const info = nextInfo(status);
    if (!info) return null;
 
@@ -262,6 +287,8 @@ function NextBlock({ referral }) {
          <h3 className="orNextTitle">What happens next</h3>
          <strong className="orNextHeading">{info.title}</strong>
          <p className="orNextText">{info.text}</p>
+
+         {expiredNote && <p className="orRegNotice">{expiredNote}</p>}
 
          {isBad && (
             <blockquote className="orReason">
@@ -356,6 +383,9 @@ function ReferralCard({ referral }) {
          <div className="opCardHeader">
             <div>
                <h2 className="opProgram">{referral.program?.name ?? 'Training program'}</h2>
+               {programMeta(referral.program) && (
+                  <p className="orProgramMeta">{programMeta(referral.program)}</p>
+               )}
                <span className="opBatch">Referred on {formatDate(referral.referred_at)}</span>
             </div>
             <span className={`opBadge ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status] ?? status}</span>

@@ -171,8 +171,6 @@
 /* Table */
 .enrolleesTableWrap {
    overflow-x: auto;
-   overflow-y: auto;
-   max-height: 55vh;   /* adjust to taste, e.g. 480px */
 }
 
 .enrolleesTable {
@@ -938,4 +936,69 @@ textarea.enrolleesInput {
 .enrolleesBadgeWithdrawn {
    background: #F0F1EE;
    color: #7C877E;
+}
+/* Pager (same style as Training Monitoring) */
+.enrolleesPager {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 12px 20px;
+   border-top: 1px solid #EEF2EE;
+}
+
+.enrolleesPagerBtns {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+}
+
+.enrolleesPagerInfo {
+   font-size: 12.5px;
+   color: #66746A;
+   font-family: "Nunito", sans-serif;
+}
+
+.enrolleesPagerBtn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   height: 42px;
+   padding: 0 18px;
+   border: 1px solid #DCE6DE;
+   border-radius: 10px;
+   background: #FFFFFF;
+   font-size: 13.5px;
+   font-weight: 600;
+   color: #3D4A3F;
+   font-family: "Nunito", sans-serif;
+   white-space: nowrap;
+   cursor: pointer;
+   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.enrolleesPagerBtn:hover {
+   border-color: #BFD3C6;
+   background: #F1F4F1;
+}
+
+.enrolleesPagerBtn:disabled,
+.enrolleesPagerBtn:disabled:hover {
+   border-color: #DCE6DE;
+   background: #FFFFFF;
+   opacity: 0.5;
+   cursor: not-allowed;
+}
+
+.enrolleesPagerBtn:focus-visible {
+   outline: 2px solid #2F6E4F;
+   outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+   .enrolleesPager {
+      justify-content: center;
+   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import MaximaSideBar from '../../../components/maximaSideBar';
 import './MaximaProgressMonitoring.css';
 
@@ -118,6 +118,8 @@ const FILTERS = [
 ];
 
 const EMPTY_COUNTS = { accepted: 0, ongoing: 0, completed: 0, dropped: 0, needs_attention: 0 };
+
+const PAGE_SIZE = 10;
 
 // Attendance Concerns sits right beside Attendance
 const MANAGE_TABS = [
@@ -1170,7 +1172,7 @@ function ConductTab({ detail, run }) {
 /* ------------------------------------------------------------------ */
 /* MANAGE mode: Documents tab                                          */
 /* ------------------------------------------------------------------ */
-function DocRow({ doc, run }) {
+function DocRow({ doc, run, canEdit }) {
    const [remarks, setRemarks] = useState(doc.remarks ?? '');
    const kind = requirementKind(doc);
 
@@ -1201,7 +1203,7 @@ function DocRow({ doc, run }) {
             )}
          </div>
          <div className="pmDocControls">
-            <select value={doc.status} onChange={(e) => save(e.target.value, remarks)}>
+            <select value={doc.status} disabled={!canEdit} onChange={(e) => save(e.target.value, remarks)}>
                <option value="pending">Pending</option>
                <option value="received">Received</option>
                <option value="not_applicable">Not applicable</option>
@@ -1209,13 +1211,14 @@ function DocRow({ doc, run }) {
             <input
                type="text"
                placeholder="Note (optional)"
+               disabled={!canEdit}
                value={remarks}
                onChange={(e) => setRemarks(e.target.value)}
                onBlur={() => {
                   if ((remarks || '') !== (doc.remarks || '')) save(doc.status, remarks);
                }}
             />
-            {kind === 'Custom' && (
+            {canEdit && kind === 'Custom' && (
                <button className="pmIconBtn pmIconBtnDanger" onClick={remove} aria-label="Remove document">
                   <span className="material-symbols-outlined">delete</span>
                </button>
@@ -1230,6 +1233,7 @@ function DocumentsTab({ detail, run }) {
    const [busy, setBusy] = useState(false);
    const documents = detail.documents ?? [];
    const summary = detail.summary;
+   const canEdit = ['Accepted by Maxima', 'Training Started'].includes(detail.status);
 
    async function add(e) {
       e.preventDefault();
@@ -1249,21 +1253,25 @@ function DocumentsTab({ detail, run }) {
          </div>
 
          <div className="pmDocList">
-            {documents.map((doc) => <DocRow key={doc.id} doc={doc} run={run} />)}
+            {documents.map((doc) => <DocRow key={doc.id} doc={doc} run={run} canEdit={canEdit} />)}
          </div>
 
-         <form className="pmInlineForm" onSubmit={add}>
-            <input
-               type="text"
-               placeholder="Add another requirement (e.g. Parent consent)"
-               value={name}
-               onChange={(e) => setName(e.target.value)}
-            />
-            <button type="submit" className="pmBtnPrimary" disabled={busy || !name.trim()}>
-               <span className="material-symbols-outlined">add</span>
-               Add
-            </button>
-         </form>
+         {canEdit ? (
+            <form className="pmInlineForm" onSubmit={add}>
+               <input
+                  type="text"
+                  placeholder="Add another requirement (e.g. Parent consent)"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+               />
+               <button type="submit" className="pmBtnPrimary" disabled={busy || !name.trim()}>
+                  <span className="material-symbols-outlined">add</span>
+                  Add
+               </button>
+            </form>
+         ) : (
+            <div className="pmHint">Requirements can no longer be changed for this OSY.</div>
+         )}
       </div>
    );
 }
@@ -1416,6 +1424,8 @@ function MaximaProgressMonitoring() {
 
    const [search, setSearch] = useState('');
    const [filter, setFilter] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
 
    const [selected, setSelected] = useState(null);
    const [mode, setMode] = useState('monitor'); // 'monitor' | 'manage'
@@ -1517,6 +1527,23 @@ function MaximaProgressMonitoring() {
       );
    }, [enrollees, filter]);
 
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = rows.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filter changes
+   useEffect(() => {
+      setPage(1);
+   }, [search, filter]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
+
    return (
       <>
          <div className='maximaDashboardBody'>
@@ -1533,7 +1560,7 @@ function MaximaProgressMonitoring() {
                      </div>
                   </div>
 
-                  <div className="pmPanel">
+                  <div className="pmPanel" ref={panelRef}>
                      <div className="pmToolbar">
                         <div className="pmPills">
                            {FILTERS.map(([key, label]) => (
@@ -1589,7 +1616,7 @@ function MaximaProgressMonitoring() {
                                     </td>
                                  </tr>
                               )}
-                              {rows.map((row) => (
+                              {pageItems.map((row) => (
                                  <tr key={row.id}>
                                     <td>
                                        <div className="pmPerson">
@@ -1647,6 +1674,37 @@ function MaximaProgressMonitoring() {
                            </tbody>
                         </table>
                      </div>
+
+                     {/* Pager */}
+                     {rows.length > 0 && (
+                        <div className="pmPager">
+                           <span className="pmPagerInfo">
+                              Showing {pageStart + 1}-{pageEnd} of {rows.length}
+                           </span>
+
+                           <div className="pmPagerBtns">
+                              <button
+                                 type="button"
+                                 className="pmPagerBtn"
+                                 disabled={currentPage === 1}
+                                 onClick={() => changePage(currentPage - 1)}
+                              >
+                                 Previous
+                              </button>
+                              <span className="pmPagerInfo">
+                                 Page {currentPage} of {totalPages}
+                              </span>
+                              <button
+                                 type="button"
+                                 className="pmPagerBtn"
+                                 disabled={currentPage === totalPages}
+                                 onClick={() => changePage(currentPage + 1)}
+                              >
+                                 Next
+                              </button>
+                           </div>
+                        </div>
+                     )}
                   </div>
                </div>
             </div>

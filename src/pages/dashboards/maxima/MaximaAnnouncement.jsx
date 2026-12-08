@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import MaximaSideBar from '../../../components/maximaSideBar';
 import './MaximaAnnouncement.css';
 
@@ -45,6 +45,8 @@ function initials(name) {
 
 const EMPTY_FORM = { title: '', content: '', training_program_id: '' };
 
+const PAGE_SIZE = 10;
+
 function MaximaAnnouncement() {
    const [announcements, setAnnouncements] = useState([]);
    const [programs, setPrograms] = useState([]);
@@ -57,6 +59,8 @@ function MaximaAnnouncement() {
    const [error, setError] = useState(null);
    const [search, setSearch] = useState('');
    const [audienceFilter, setAudienceFilter] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
 
    useEffect(() => {
       fetchAnnouncements();
@@ -209,6 +213,23 @@ function MaximaAnnouncement() {
    const programCount = announcements.filter((a) => a.training_program_id).length;
    const generalCount = announcements.length - programCount;
 
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filter changes
+   useEffect(() => {
+      setPage(1);
+   }, [search, audienceFilter]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
+
    return (
       <div className="mAnn-layout">
          <MaximaSideBar />
@@ -265,7 +286,7 @@ function MaximaAnnouncement() {
             {error && !showForm && <div className="mAnn-error">{error}</div>}
 
             {/* ---------- List card ---------- */}
-            <section className="mAnn-panel">
+            <section className="mAnn-panel" ref={panelRef}>
                <div className="mAnn-toolbar">
                   <div className="mAnn-filters">
                      <div className="mAnn-searchBox">
@@ -328,7 +349,7 @@ function MaximaAnnouncement() {
                      </div>
                   )}
 
-                  {filtered.map((a) => (
+                  {pageItems.map((a) => (
                      <article
                         key={a.id}
                         className={`mAnn-row ${a.training_program ? 'program' : ''}`}
@@ -384,6 +405,37 @@ function MaximaAnnouncement() {
                      </article>
                   ))}
                </div>
+
+               {/* Pager */}
+               {!loading && filtered.length > 0 && (
+                  <div className="mAnn-pager">
+                     <span className="mAnn-pagerInfo">
+                        Showing {pageStart + 1}-{pageEnd} of {filtered.length}
+                     </span>
+
+                     <div className="mAnn-pagerBtns">
+                        <button
+                           type="button"
+                           className="mAnn-pagerBtn"
+                           disabled={currentPage === 1}
+                           onClick={() => changePage(currentPage - 1)}
+                        >
+                           Previous
+                        </button>
+                        <span className="mAnn-pagerInfo">
+                           Page {currentPage} of {totalPages}
+                        </span>
+                        <button
+                           type="button"
+                           className="mAnn-pagerBtn"
+                           disabled={currentPage === totalPages}
+                           onClick={() => changePage(currentPage + 1)}
+                        >
+                           Next
+                        </button>
+                     </div>
+                  </div>
+               )}
             </section>
 
             {/* ---------- Popup form ---------- */}

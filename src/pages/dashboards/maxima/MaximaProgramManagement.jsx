@@ -11,6 +11,25 @@ async function ensureCsrfCookie() {
   await fetch('/sanctum/csrf-cookie', { credentials: 'include' });
 }
 
+async function defaultsApi(url, method = 'GET', body) {
+  if (method !== 'GET') await ensureCsrfCookie();
+
+  const res = await fetch(url, {
+    method,
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(method !== 'GET' && { 'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') }),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message ?? 'Request failed.');
+  return data;
+}
+
 // Same list as TrainingProgram::SECTORS
 const SECTORS = [
   'Tourism (Hotel & Restaurant)',
@@ -22,6 +41,8 @@ const SECTORS = [
 ];
 
 const OTHER_SECTOR = 'Other Programs';
+
+const PAGE_SIZE = 10;
 
 const DAYS = [
   ['mon', 'Mon'],
@@ -180,6 +201,8 @@ function MaximaProgramManagement() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sectorFilter, setSectorFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const listRef = useRef(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -191,6 +214,11 @@ function MaximaProgramManagement() {
   const [formError, setFormError] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showPosting, setShowPosting] = useState(false);
+  const [showDefaults, setShowDefaults] = useState(false);
+  const [defaults, setDefaults] = useState([]);
+  const [newDefault, setNewDefault] = useState('');
+  const [defaultsBusy, setDefaultsBusy] = useState(false);
+  const [defaultsError, setDefaultsError] = useState('');
   const [historyTarget, setHistoryTarget] = useState(null);
   const [historyItems, setHistoryItems] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -202,21 +230,22 @@ function MaximaProgramManagement() {
     fetchPrograms();
   }, []);
 
-  // Escape closes the add/edit, remove and posting modals
+  // Escape closes the add/edit, remove, posting and defaults modals
   useEffect(() => {
-    if (!isModalOpen && !deleteTarget && !showPosting) return;
+    if (!isModalOpen && !deleteTarget && !showPosting && !showDefaults) return;
     function onKeyDown(e) {
       if (e.key !== 'Escape' || saving) return;
       setIsModalOpen(false);
       setDeleteTarget(null);
       setShowPosting(false);
+      setShowDefaults(false);
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isModalOpen, deleteTarget, showPosting, saving]);
+  }, [isModalOpen, deleteTarget, showPosting, showDefaults, saving]);
 
-  async function fetchPrograms() {
-    setLoading(true);
+  async function fetchPrograms(silent = false) {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const res = await fetch('/api/training-programs', {
@@ -273,6 +302,53 @@ function MaximaProgramManagement() {
     setHistoryLoading(false);
   }
 
+  async function openDefaults() {
+    setShowDefaults(true);
+    setDefaultsError('');
+    setNewDefault('');
+    try {
+      setDefaults(await defaultsApi('/api/maxima/default-requirements'));
+    } catch (err) {
+      setDefaultsError(err.message);
+    }
+  }
+
+  async function addDefault() {
+    const name = newDefault.trim();
+    if (!name) return;
+
+    setDefaultsBusy(true);
+    setDefaultsError('');
+    try {
+      await defaultsApi('/api/maxima/default-requirements', 'POST', { name });
+      setNewDefault('');
+      setDefaults(await defaultsApi('/api/maxima/default-requirements'));
+      await fetchPrograms(true);
+    } catch (err) {
+      setDefaultsError(err.message);
+    } finally {
+      setDefaultsBusy(false);
+    }
+  }
+
+  async function removeDefault(item) {
+    if (!window.confirm(`Remove "${item.name}" from the default requirements? It will be removed from Accepted OSY who haven't submitted it yet.`)) {
+      return;
+    }
+
+    setDefaultsBusy(true);
+    setDefaultsError('');
+    try {
+      await defaultsApi(`/api/maxima/default-requirements/${item.id}`, 'DELETE');
+      setDefaults(await defaultsApi('/api/maxima/default-requirements'));
+      await fetchPrograms(true);
+    } catch (err) {
+      setDefaultsError(err.message);
+    } finally {
+      setDefaultsBusy(false);
+    }
+  }
+
   const visiblePrograms = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -289,6 +365,25 @@ function MaximaProgramManagement() {
   }, [programs, search, statusFilter, sectorFilter]);
 
   const groupedVisible = useMemo(() => groupBySector(visiblePrograms), [visiblePrograms]);
+
+  // Pagination
+  const sortedVisible = useMemo(() => groupedVisible.flatMap((group) => group.items), [groupedVisible]);
+  const totalPages = Math.max(1, Math.ceil(sortedVisible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = sortedVisible.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageEnd = pageStart + pageItems.length;
+  const pageGroups = useMemo(() => groupBySector(pageItems), [pageItems]);
+
+  // Back to page 1 when the search or filters change
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, sectorFilter]);
+
+  function changePage(next) {
+    setPage(next);
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   const postingGroups = useMemo(
     () =>
@@ -513,6 +608,11 @@ function MaximaProgramManagement() {
                 <button className="programPostingBtn" onClick={() => setShowPosting(true)}>
                   View Posting
                 </button>
+                
+                <button className="programPostingBtn" onClick={openDefaults}>
+                  Default requirements
+                </button>
+            
                 <button className="programAddBtn" onClick={openAddModal}>
                   + Add Program
                 </button>
@@ -524,7 +624,7 @@ function MaximaProgramManagement() {
                 <div>
                   <span className="pmgmtReqCardTitle">Default requirements</span>
                   <span className="pmgmtHint">
-                    Required for every program. Manage them in the Enrollees page.
+                    Required for every program. Use the Default requirements button to change them.
                   </span>
                 </div>
                 <ul className="pmgmtReqChips">
@@ -535,7 +635,7 @@ function MaximaProgramManagement() {
               </div>
             )}
 
-            <div className="programManagementList">
+            <div className="programManagementList" ref={listRef}>
               {error && <div className="pmgmtBanner pmgmtBannerError">{error}</div>}
 
               {loading ? (
@@ -546,6 +646,7 @@ function MaximaProgramManagement() {
                   <span>Try a different search term or filter, or add a new program.</span>
                 </div>
               ) : (
+                <>
                 <div className="programTableWrap">
                   <table className="programTable">
                     <thead>
@@ -561,7 +662,7 @@ function MaximaProgramManagement() {
                       </tr>
                     </thead>
                     <tbody>
-                      {groupedVisible.map((group) => (
+                      {pageGroups.map((group) => (
                         <Fragment key={group.sector}>
                           <tr className="programTable__sectorRow">
                             <td colSpan={8}>
@@ -647,6 +748,36 @@ function MaximaProgramManagement() {
                     </tbody>
                   </table>
                 </div>
+
+                {/* Pager */}
+                <div className="pmgmtPager">
+                  <span className="pmgmtPagerInfo">
+                    Showing {pageStart + 1}-{pageEnd} of {sortedVisible.length}
+                  </span>
+
+                  <div className="pmgmtPagerBtns">
+                    <button
+                      type="button"
+                      className="pmgmtPagerBtn"
+                      disabled={currentPage === 1}
+                      onClick={() => changePage(currentPage - 1)}
+                    >
+                      Previous
+                    </button>
+                    <span className="pmgmtPagerInfo">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="pmgmtPagerBtn"
+                      disabled={currentPage === totalPages}
+                      onClick={() => changePage(currentPage + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+                </>
               )}
             </div>
           </div>
@@ -1037,6 +1168,103 @@ function MaximaProgramManagement() {
               </button>
               <button className="pmgmtBtn pmgmtBtnDanger" onClick={confirmDelete}>
                 Remove program
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Default requirements modal */}
+      {showDefaults && (
+        <div className="pmgmtModalOverlay">
+          <div
+            className="pmgmtModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="defaultsModalTitle"
+          >
+            <div className="pmgmtModalHeader">
+              <div>
+                <h2 id="defaultsModalTitle">Default requirements</h2>
+                <p>Applies to every program. OSY see this list in Avail Courses.</p>
+              </div>
+              <button
+                type="button"
+                className="pmgmtModalClose"
+                onClick={() => setShowDefaults(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="pmgmtDefaultsBody">
+              {defaultsError && (
+                <div className="pmgmtBanner pmgmtBannerError pmgmtBannerInModal" role="alert">
+                  {defaultsError}
+                </div>
+              )}
+
+              <div className="pmgmtSection">
+                <span className="pmgmtSectionTitle">Current list</span>
+
+                {defaults.length === 0 ? (
+                  <span className="pmgmtHint">No default requirements yet.</span>
+                ) : (
+                  <ul className="pmgmtDefaultsList">
+                    {defaults.map((item) => (
+                      <li className="pmgmtDefaultsItem" key={item.id}>
+                        <span>{item.name}</span>
+                        <button
+                          type="button"
+                          className="programDeleteBtn"
+                          onClick={() => removeDefault(item)}
+                          disabled={defaultsBusy}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="pmgmtSection">
+                <span className="pmgmtSectionTitle">Add a requirement</span>
+                <div className="pmgmtDefaultsAdd">
+                  <input
+                    type="text"
+                    placeholder="e.g. Safety waiver"
+                    aria-label="New requirement name"
+                    maxLength={100}
+                    value={newDefault}
+                    onChange={(e) => setNewDefault(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && addDefault()}
+                    disabled={defaultsBusy}
+                  />
+                  <button
+                    type="button"
+                    className="pmgmtBtn pmgmtBtnPrimary"
+                    onClick={addDefault}
+                    disabled={defaultsBusy || !newDefault.trim()}
+                  >
+                    Add
+                  </button>
+                </div>
+                <span className="pmgmtHint">
+                  New requirements are added as pending to every OSY who is still Accepted. OSY who
+                  already started training are not affected.
+                </span>
+              </div>
+            </div>
+
+            <div className="pmgmtModalFooter">
+              <button
+                type="button"
+                className="pmgmtBtn pmgmtBtnGhost"
+                onClick={() => setShowDefaults(false)}
+              >
+                Close
               </button>
             </div>
           </div>

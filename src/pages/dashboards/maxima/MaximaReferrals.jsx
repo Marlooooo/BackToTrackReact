@@ -96,7 +96,7 @@ const FILTERS = [
 ];
 
 const SEARCH_DEBOUNCE_MS = 300;
-
+const PAGE_SIZE = 10;
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -146,6 +146,29 @@ function formatProgramDate(value) {
    });
 }
 
+// Age in whole years, worked out from the birthdate (never stored, so it never goes stale)
+function calcAge(birthdate) {
+   if (!birthdate) return null;
+
+   const birth = new Date(`${String(birthdate).slice(0, 10)}T00:00:00`);
+   if (Number.isNaN(birth.getTime())) return null;
+
+   const today = new Date();
+   let age = today.getFullYear() - birth.getFullYear();
+   const beforeBirthday =
+      today.getMonth() < birth.getMonth() ||
+      (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
+
+   if (beforeBirthday) age -= 1;
+   return age >= 0 ? age : null;
+}
+
+function formatAge(birthdate) {
+   const age = calcAge(birthdate);
+   if (age === null) return '';
+   return `${age} ${age === 1 ? 'year' : 'years'} old`;
+}
+
 function formatDuration(program) {
    const days = program?.duration_days;
    const hours = program?.duration_hours;
@@ -189,6 +212,7 @@ function Detail({ label, value }) {
 
 function ReferralRow({ referral, onOpen }) {
    const canReview = Boolean(NEXT[referral.status]);
+   const age = calcAge(referral.osy_profile?.birthdate);
    const program = referral.training_program;
    const validity = VALIDITY[program?.validity_status];
 
@@ -205,7 +229,9 @@ function ReferralRow({ referral, onOpen }) {
                      {fullName(referral.osy_profile)}
                   </div>
                   <div className='referralOsySub'>
-                     {referral.osy_profile?.address ?? ''}
+                     {[age !== null ? `${age} yrs old` : null, referral.osy_profile?.address]
+                        .filter(Boolean)
+                        .join(' · ')}
                   </div>
                </div>
             </div>
@@ -345,6 +371,14 @@ function ReferralModal({
                      <Detail
                         label='Referred by'
                         value={referral.referrer?.name}
+                     />
+                     <Detail
+                        label='Age'
+                        value={formatAge(osy?.birthdate)}
+                     />
+                     <Detail
+                        label='Birthdate'
+                        value={osy?.birthdate ? formatProgramDate(osy.birthdate) : ''}
                      />
                      <Detail
                         label='Address'
@@ -513,6 +547,8 @@ function MaximaReferrals() {
    const [search, setSearch] = useState('');
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
 
    // Review modal
    const [selected, setSelected] = useState(null);
@@ -526,6 +562,23 @@ function MaximaReferrals() {
 
    const total = counts.pending + counts.approved + counts.rejected;
    const filterCounts = { '': total, ...counts };
+
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(referrals.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = referrals.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filter changes
+   useEffect(() => {
+      setPage(1);
+   }, [filter, search]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
 
    /* ---- data loading ---- */
 
@@ -650,7 +703,7 @@ function MaximaReferrals() {
                      </div>
 
                      {/* Search, filters, and table */}
-                     <div className='referralPanel'>
+                     <div className='referralPanel' ref={panelRef}>
 
                         <div className='referralToolbar'>
                            <div className='referralSearch'>
@@ -729,6 +782,7 @@ function MaximaReferrals() {
                         )}
 
                         {referrals.length > 0 && (
+                           <>
                            <div className='referralTableWrap'>
                               <table className='referralTable'>
                                  <thead>
@@ -743,7 +797,7 @@ function MaximaReferrals() {
                                  </thead>
 
                                  <tbody>
-                                    {referrals.map((referral) => (
+                                    {pageItems.map((referral) => (
                                        <ReferralRow
                                           key={referral.id}
                                           referral={referral}
@@ -753,6 +807,36 @@ function MaximaReferrals() {
                                  </tbody>
                               </table>
                            </div>
+
+                           {/* Pager */}
+                           <div className='referralPager'>
+                              <span className='referralPagerInfo'>
+                                 Showing {pageStart + 1}-{pageEnd} of {referrals.length}
+                              </span>
+
+                              <div className='referralPagerBtns'>
+                                 <button
+                                    type='button'
+                                    className='referralPagerBtn'
+                                    disabled={currentPage === 1}
+                                    onClick={() => changePage(currentPage - 1)}
+                                 >
+                                    Previous
+                                 </button>
+                                 <span className='referralPagerInfo'>
+                                    Page {currentPage} of {totalPages}
+                                 </span>
+                                 <button
+                                    type='button'
+                                    className='referralPagerBtn'
+                                    disabled={currentPage === totalPages}
+                                    onClick={() => changePage(currentPage + 1)}
+                                 >
+                                    Next
+                                 </button>
+                              </div>
+                           </div>
+                           </>
                         )}
 
                      </div>

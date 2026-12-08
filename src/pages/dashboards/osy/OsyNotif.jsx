@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OsySideBar from '../../../components/osySideBar';
 import "./OsyNotif.css"
 
 const API = "/api";
 const STORAGE = API.replace('/api', '/storage'); // where uploaded images are served from
+const PAGE_SIZE = 10; // notifications shown per page
 
 function getCookie(name) {
    const value = `; ${document.cookie}`;
@@ -48,6 +49,14 @@ const STATUS_ICON = {
       <>
          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
          <polyline points="22 4 12 14.01 9 11.01" />
+      </>
+   ),
+   'Requirement added': (
+      <>
+         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+         <polyline points="14 2 14 8 20 8" />
+         <line x1="12" y1="18" x2="12" y2="12" />
+         <line x1="9" y1="15" x2="15" y2="15" />
       </>
    ),
    'Rejected': (
@@ -118,11 +127,13 @@ function NotifIcon({ type, status }) {
 
 function OsyNotif() {
    const navigate = useNavigate();
+   const contentRef = useRef(null); // the scrolling area, so we can jump back to the top on page change
 
    const [items, setItems] = useState([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState('');
    const [filter, setFilter] = useState('all');
+   const [page, setPage] = useState(1);
 
    // preview modal
    const [selected, setSelected] = useState(null);
@@ -153,10 +164,10 @@ function OsyNotif() {
       load();
    }, []);
 
-const postHeaders = () => ({
-   ...headers,
-   "X-XSRF-TOKEN": getCookie("XSRF-TOKEN") || "",
-});
+   const postHeaders = () => ({
+      ...headers,
+      "X-XSRF-TOKEN": getCookie("XSRF-TOKEN") || "",
+   });
 
    const markRead = async (id) => {
       try {
@@ -239,12 +250,30 @@ const postHeaders = () => ({
       setProgramError('');
    };
 
+   // Switching tabs always starts again from page 1
+   const changeFilter = (value) => {
+      setFilter(value);
+      setPage(1);
+   };
+
+   const goToPage = (next) => {
+      setPage(next);
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+   };
+
    const unreadCount = items.filter((n) => !n.read_at).length;
    const visible = items.filter((n) => {
       if (filter === 'unread') return !n.read_at;
       if (filter === 'all') return true;
       return n.data?.category === filter;
    });
+
+   // Pagination (on the list that is already filtered)
+   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pagedItems = visible.slice(pageStart, pageStart + PAGE_SIZE);
+
    // details shown in the preview; only the ones that exist on your program are displayed
    const programName = program ? (program.title ?? program.name) : '';
    const details = program
@@ -265,7 +294,7 @@ const postHeaders = () => ({
 
             <OsySideBar />
 
-            <div className='osyNotifContent'>
+            <div className='osyNotifContent' ref={contentRef}>
                <div className='osyNotifInner'>
 
                   <div className='osyNotifTopRow'>
@@ -288,25 +317,25 @@ const postHeaders = () => ({
                   <div className='osyNotifTabs'>
                      <button
                         className={`osyNotifTab ${filter === 'all' ? 'osyNotifTabActive' : ''}`}
-                        onClick={() => setFilter('all')}
+                        onClick={() => changeFilter('all')}
                      >
                         All <span className='osyNotifBadge'>{items.length}</span>
                      </button>
                      <button
                         className={`osyNotifTab ${filter === 'unread' ? 'osyNotifTabActive' : ''}`}
-                        onClick={() => setFilter('unread')}
+                        onClick={() => changeFilter('unread')}
                      >
                         Unread <span className='osyNotifBadge'>{unreadCount}</span>
                      </button>
                      <button
                         className={`osyNotifTab ${filter === 'referral' ? 'osyNotifTabActive' : ''}`}
-                        onClick={() => setFilter('referral')}
+                        onClick={() => changeFilter('referral')}
                      >
                         Referrals <span className='osyNotifBadge'>{items.filter((n) => n.data?.category === 'referral').length}</span>
                      </button>
                      <button
                         className={`osyNotifTab ${filter === 'training' ? 'osyNotifTabActive' : ''}`}
-                        onClick={() => setFilter('training')}
+                        onClick={() => changeFilter('training')}
                      >
                         Training <span className='osyNotifBadge'>{items.filter((n) => n.data?.category === 'training').length}</span>
                      </button>
@@ -331,7 +360,7 @@ const postHeaders = () => ({
                   )}
 
                   <div className='osyNotifList'>
-                     {visible.map((n) => (
+                     {pagedItems.map((n) => (
                         <div
                            key={n.id}
                            className={`osyNotifItem ${n.read_at ? 'osyNotifRead' : 'osyNotifUnread'}`}
@@ -355,7 +384,8 @@ const postHeaders = () => ({
                                        <li key={i}>{req}</li>
                                     ))}
                                  </ul>
-                              )}                              <div className='osyNotifItemMeta'>
+                              )}
+                              <div className='osyNotifItemMeta'>
                                  {n.data?.category && (
                                     <span className='osyNotifItemTag'>{CATEGORY_LABEL[n.data.category]}</span>
                                  )}
@@ -367,6 +397,35 @@ const postHeaders = () => ({
                         </div>
                      ))}
                   </div>
+
+                  {totalPages > 1 && (
+                     <div className='osyNotifPager'>
+                        <span className='osyNotifPagerInfo'>
+                           Showing {pageStart + 1}-{pageStart + pagedItems.length} of {visible.length}
+                        </span>
+                        <div className='osyNotifPagerBtns'>
+                           <button
+                              type='button'
+                              className='osyNotifPagerBtn'
+                              onClick={() => goToPage(currentPage - 1)}
+                              disabled={currentPage === 1}
+                           >
+                              Previous
+                           </button>
+                           <span className='osyNotifPagerInfo'>
+                              Page {currentPage} of {totalPages}
+                           </span>
+                           <button
+                              type='button'
+                              className='osyNotifPagerBtn'
+                              onClick={() => goToPage(currentPage + 1)}
+                              disabled={currentPage === totalPages}
+                           >
+                              Next
+                           </button>
+                        </div>
+                     </div>
+                  )}
 
                </div>
             </div>

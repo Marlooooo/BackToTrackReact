@@ -46,6 +46,9 @@ const TABS = [
 ];
 
 const MAX_PILLS = 3;
+const PAGE_SIZE = 10;
+
+
 
 function initialsOf(name) {
    return (
@@ -201,7 +204,9 @@ function BarangayCourseRecommendation() {
    const [search, setSearch] = useState('');
    const [statusFilter, setStatusFilter] = useState('all');
    const [selectedId, setSelectedId] = useState(null);
+   const [page, setPage] = useState(1);
    const closeBtnRef = useRef(null);
+   const panelRef = useRef(null);
 
    /* ---- data loading ---- */
 
@@ -252,6 +257,23 @@ function BarangayCourseRecommendation() {
          );
       });
    }, [osyList, tab, search, statusFilter]);
+
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filters change
+   useEffect(() => {
+      setPage(1);
+   }, [tab, search, statusFilter]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
 
    const selectedIndex = filtered.findIndex((o) => o.id === selectedId);
    const selected = selectedIndex === -1 ? null : filtered[selectedIndex];
@@ -332,7 +354,7 @@ function BarangayCourseRecommendation() {
                   </div>
 
                   {/* Main panel */}
-                  <div className="barangayRecoPanel">
+                  <div className="barangayRecoPanel" ref={panelRef}>
                      <div className="barangayRecoToolbar">
                         <div className="barangayRecoTabs" role="tablist">
                            {TABS.map((t) => (
@@ -412,69 +434,96 @@ function BarangayCourseRecommendation() {
                            )}
                         </div>
                      ) : (
-                        <div className="barangayRecoListWrap">
-                           <ul className="barangayRecoList">
-                              {filtered.map((osy) => {
-                                 const recs = osy.recommendations;
-                                 return (
-                                    <li key={osy.id}>
-                                       <button
-                                          type="button"
-                                          className="barangayRecoItem"
-                                          onClick={() => setSelectedId(osy.id)}
-                                       >
-                                          <Avatar name={osy.name} src={osy.profile_photo_url} />
+                        <>
+                           <div className="barangayRecoListWrap">
+                              <ul className="barangayRecoList">
+                                 {pageItems.map((osy) => {
+                                    const recs = osy.recommendations;
+                                    return (
+                                       <li key={osy.id}>
+                                          <button
+                                             type="button"
+                                             className="barangayRecoItem"
+                                             onClick={() => setSelectedId(osy.id)}
+                                          >
+                                             <Avatar name={osy.name} src={osy.profile_photo_url} />
 
-                                          <span className="barangayRecoText">
-                                             <span className="barangayRecoItemTop">
-                                                <span className="barangayRecoItemName">{osy.name}</span>
-                                                <StatusBadge status={osy.status} />
-                                             </span>
-                                             <span className="barangayRecoItemMeta">
-                                                {osy.address}
-                                                {' · '}
-                                                Preferred career: {osy.preferred_career || 'Not specified'}
-                                             </span>
-
-                                             {recs.length === 0 ? (
+                                             <span className="barangayRecoText">
+                                                <span className="barangayRecoItemTop">
+                                                   <span className="barangayRecoItemName">{osy.name}</span>
+                                                   <StatusBadge status={osy.status} />
+                                                </span>
                                                 <span className="barangayRecoItemMeta">
-                                                   No saved recommendations yet
+                                                   {osy.address}
+                                                   {' · '}
+                                                   Preferred career: {osy.preferred_career || 'Not specified'}
                                                 </span>
-                                             ) : (
-                                                <span className="barangayRecoPills">
-                                                   {recs.slice(0, MAX_PILLS).map((r) => (
-                                                      <span
-                                                         key={r.rank}
-                                                         className={`barangayRecoPill ${
-                                                            r.available
-                                                               ? 'barangayRecoPillAvailable'
-                                                               : 'barangayRecoPillUnavailable'
-                                                         }`}
-                                                      >
-                                                         {r.title}
-                                                      </span>
-                                                   ))}
-                                                   {recs.length > MAX_PILLS && (
-                                                      <span className="barangayRecoPill barangayRecoPillMore">
-                                                         +{recs.length - MAX_PILLS} more
-                                                      </span>
-                                                   )}
-                                                </span>
-                                             )}
-                                          </span>
 
-                                          <span className="barangayRecoCount">
-                                             {recs.length} {recs.length === 1 ? 'course' : 'courses'}
-                                          </span>
-                                          <span className="barangayRecoChevron">
-                                             <ChevronIcon />
-                                          </span>
-                                       </button>
-                                    </li>
-                                 );
-                              })}
-                           </ul>
-                        </div>
+                                                {recs.length > 0 && (
+                                                   <span className="barangayRecoPills">
+                                                      {recs.slice(0, MAX_PILLS).map((r) => (
+                                                         <span
+                                                            key={r.rank}
+                                                            className={`barangayRecoPill ${
+                                                               r.available
+                                                                  ? 'barangayRecoPillAvailable'
+                                                                  : 'barangayRecoPillUnavailable'
+                                                            }`}
+                                                         >
+                                                            {r.title}
+                                                         </span>
+                                                      ))}
+                                                      {recs.length > MAX_PILLS && (
+                                                         <span className="barangayRecoPill barangayRecoPillMore">
+                                                            +{recs.length - MAX_PILLS} more
+                                                         </span>
+                                                      )}
+                                                   </span>
+                                                )}
+                                             </span>
+
+                                             <span className="barangayRecoCount">
+                                                {recs.length} {recs.length === 1 ? 'course' : 'courses'}
+                                             </span>
+                                             <span className="barangayRecoChevron">
+                                                <ChevronIcon />
+                                             </span>
+                                          </button>
+                                       </li>
+                                    );
+                                 })}
+                              </ul>
+                           </div>
+
+                           {/* Pager */}
+                           <div className="barangayRecoPager">
+                              <span className="barangayRecoPagerInfo">
+                                 Showing {pageStart + 1}-{pageEnd} of {filtered.length}
+                              </span>
+
+                              <div className="barangayRecoPagerBtns">
+                                 <button
+                                    type="button"
+                                    className="barangayRecoPagerBtn"
+                                    disabled={currentPage === 1}
+                                    onClick={() => changePage(currentPage - 1)}
+                                 >
+                                    Previous
+                                 </button>
+                                 <span className="barangayRecoPagerInfo">
+                                    Page {currentPage} of {totalPages}
+                                 </span>
+                                 <button
+                                    type="button"
+                                    className="barangayRecoPagerBtn"
+                                    disabled={currentPage === totalPages}
+                                    onClick={() => changePage(currentPage + 1)}
+                                 >
+                                    Next
+                                 </button>
+                              </div>
+                           </div>
+                        </>
                      )}
                   </div>
                </div>

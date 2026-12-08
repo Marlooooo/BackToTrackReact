@@ -73,6 +73,13 @@ const AFTER_TRAINING = {
 
 const EMPTY_COUNTS = { ongoing: 0, completed: 0, dropped: 0, needs_attention: 0 };
 
+// Program registration status from the API
+const VALIDITY = {
+   valid: { label: 'Valid', className: 'brgyBadgeGood' },
+   expiring: { label: 'Expiring soon', className: 'brgyBadgeWarn' },
+   expired: { label: 'Registration expired', className: 'brgyBadgeBad' },
+};
+
 const PAGE_SIZE = 10; // enrollees shown per page
 
 // Tabs a notification link may ask for (?tab=...)
@@ -96,6 +103,30 @@ function formatDateTime(value) {
 
 function formatPercent(v) {
    return v === null || v === undefined || v === '' ? '—' : `${Math.round(Number(v) * 10) / 10}%`;
+}
+
+// Date only (Y-m-d), no timezone shift
+function formatProgramDate(value) {
+   if (!value) return '—';
+   const d = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+   return Number.isNaN(d.getTime())
+      ? '—'
+      : d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatDuration(program) {
+   const days = program?.duration_days;
+   const hours = program?.duration_hours;
+   if (!days && !hours) return '';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
+// Extra alert for an ongoing training whose program registration expired
+function registrationAlerts(detail) {
+   return detail.status === 'Training Started' && detail.training_program?.validity_status === 'expired'
+      ? ['The TESDA registration of this program has expired']
+      : [];
 }
 
 function fullName(p) {
@@ -164,6 +195,14 @@ function Info({ label, value }) {
    );
 }
 
+// Program registration badge (valid is hidden unless showValid is set)
+function RegistrationBadge({ program, className = '', showValid = false }) {
+   const validity = VALIDITY[program?.validity_status];
+   if (!validity) return null;
+   if (program.validity_status === 'valid' && !showValid) return null;
+   return <span className={`brgyBadge ${validity.className} ${className}`}>{validity.label}</span>;
+}
+
 function EmptyBlock({ children }) {
    return <div className="brgyEmptyBlock">{children}</div>;
 }
@@ -187,12 +226,14 @@ function Section({ icon, title, count, alert, children }) {
 /* Record sections (read-only, shown in one scrolling view)            */
 /* ------------------------------------------------------------------ */
 function OverviewSection({ detail }) {
+   const alerts = [...(detail.summary.alerts ?? []), ...registrationAlerts(detail)];
+   const programDays = detail.training_program?.duration_days;
    const s = detail.summary;
    return (
       <>
-         {s.alerts?.length > 0 && (
+         {alerts.length > 0 && (
             <div className="brgyNoticeList">
-               {s.alerts.map((alert) => (
+               {alerts.map((alert) => (
                   <div className="brgyNotice brgyNoticeWarn" key={alert}>
                      <span className="material-symbols-outlined">flag</span>
                      {alert}
@@ -216,13 +257,28 @@ function OverviewSection({ detail }) {
             </div>
             <div className="brgyMetric">
                <span className="brgyMetricLabel">Days recorded</span>
-               <span className="brgyMetricValue">{s.attendance_days}</span>
+               <span className="brgyMetricValue">
+                  {s.attendance_days}
+                  {programDays ? ` / ${programDays}` : ''}
+               </span>
             </div>
          </div>
 
          <Section icon="school" title="Training details">
             <div className="brgyInfoGrid">
                <Info label="Program" value={detail.training_program?.name} />
+               <Info label="Sector" value={detail.training_program?.sector} />
+               <Info label="Program length" value={formatDuration(detail.training_program)} />
+               <Info label="CTPR number" value={detail.training_program?.ctpr_number} />
+               <Info
+                  label="Registration valid until"
+                  value={
+                     <>
+                        {formatProgramDate(detail.training_program?.valid_until)}
+                        <RegistrationBadge program={detail.training_program} className="brgyRegInline" showValid />
+                     </>
+                  }
+               />
                <Info label="Batch / class" value={detail.batch_name} />
                <Info label="Venue" value={detail.venue} />
                <Info label="Trainer" value={detail.trainer_name} />
@@ -843,6 +899,9 @@ function BarangayTrainingMonitoring() {
                                              <span className="brgyPersonSub">
                                                 {row.training_program?.name ?? '—'}
                                                 {row.batch_name ? `, ${row.batch_name}` : ''}
+                                                {row.status === 'Training Started' && (
+                                                   <RegistrationBadge program={row.training_program} className="brgyRegInline" />
+                                                )}
                                              </span>
                                              {row.summary.needs_attention && (
                                                 <span className="brgyFlag">

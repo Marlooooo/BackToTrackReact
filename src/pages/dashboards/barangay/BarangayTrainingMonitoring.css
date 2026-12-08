@@ -1322,3 +1322,7 @@
       transform: none;
    }
 }
+/* Program registration */
+.brgyRegInline {
+   margin-left: 8px;
+}

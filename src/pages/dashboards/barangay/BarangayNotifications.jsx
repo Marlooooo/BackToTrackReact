@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BarangaySideBar from '../../../components/skOfficialSideBar';
 import './BarangayNotifications.css';
 
 const API = "/api";
+
+const PAGE_SIZE = 10;
 
 // Page that lists the enrolled OSY. A "Reason received" notification opens it with that OSY's record.
 // If your Training Monitoring page uses another URL, change it here.
@@ -69,6 +71,11 @@ const STATUS_META = {
    },
    'Reason received': {
       label: 'Reason received',
+      className: 'barangayNotifDefault',
+      icon: 'bell',
+   },
+   'Requirement added': {
+      label: 'Requirement added',
       className: 'barangayNotifDefault',
       icon: 'bell',
    },
@@ -315,6 +322,8 @@ function BarangayNotifications() {
    const [filter, setFilter] = useState('all');
    const [statusFilter, setStatusFilter] = useState('all');
    const [search, setSearch] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
 
    // modal
    const [selected, setSelected] = useState(null);
@@ -559,10 +568,27 @@ function BarangayNotifications() {
       return true;
    });
 
-   // Group the visible notifications by day
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = visible.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filters change
+   useEffect(() => {
+      setPage(1);
+   }, [filter, statusFilter, search]);
+
+   const changePage = (next) => {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   };
+
+   // Group this page's notifications by day
    const groups = [];
 
-   visible.forEach((n) => {
+   pageItems.forEach((n) => {
       const label = groupLabel(n.created_at);
       const last = groups[groups.length - 1];
 
@@ -694,7 +720,7 @@ function BarangayNotifications() {
                   </div>
 
                   {/* Main panel */}
-                  <div className='barangayNotifPanel'>
+                  <div className='barangayNotifPanel' ref={panelRef}>
 
                      <div className='barangayNotifToolbar'>
                         <div className='barangayNotifTabs'>
@@ -741,6 +767,7 @@ function BarangayNotifications() {
                               <option value='Rejected'>Rejected</option>
                               <option value='Dropped'>Dropped</option>
                               <option value='Reason received'>Reason received</option>
+                              <option value='Requirement added'>Requirement added</option>
                            </select>
                         </div>
                      </div>
@@ -792,77 +819,108 @@ function BarangayNotifications() {
 
                      {/* Notification list */}
                      {!loading && visible.length > 0 && (
-                        <div className='barangayNotifListWrap'>
-                           {groups.map((group) => (
-                              <div key={group.label}>
-                                 <div className='barangayNotifGroupLabel'>{group.label}</div>
+                        <>
+                           <div className='barangayNotifListWrap'>
+                              {groups.map((group) => (
+                                 <div key={group.label}>
+                                    <div className='barangayNotifGroupLabel'>{group.label}</div>
 
-                                 <ul className='barangayNotifList'>
-                                    {group.items.map((n) => {
-                                       const meta = STATUS_META[n.data?.status] || DEFAULT_META;
-                                       const isUnread = !n.read_at;
+                                    <ul className='barangayNotifList'>
+                                       {group.items.map((n) => {
+                                          const meta = STATUS_META[n.data?.status] || DEFAULT_META;
+                                          const isUnread = !n.read_at;
 
-                                       return (
-                                          <li
-                                             key={n.id}
-                                             className={`barangayNotifItem ${meta.className} ${isUnread ? 'barangayNotifUnread' : ''}`}
-                                             onClick={() => openNotif(n)}
-                                             onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === ' ') {
-                                                   e.preventDefault();
-                                                   openNotif(n);
-                                                }
-                                             }}
-                                             tabIndex={0}
-                                             role='button'
-                                          >
-                                             <div className='barangayNotifIcon'>
-                                                <NotifIcon type={meta.icon} />
-                                             </div>
-
-                                             <div className='barangayNotifText'>
-                                                <div className='barangayNotifItemTop'>
-                                                   <span className='barangayNotifItemTitle'>
-                                                      {n.data?.title}
-                                                   </span>
-                                                   <span className='barangayNotifBadge'>
-                                                      {meta.label}
-                                                   </span>
+                                          return (
+                                             <li
+                                                key={n.id}
+                                                className={`barangayNotifItem ${meta.className} ${isUnread ? 'barangayNotifUnread' : ''}`}
+                                                onClick={() => openNotif(n)}
+                                                onKeyDown={(e) => {
+                                                   if (e.key === 'Enter' || e.key === ' ') {
+                                                      e.preventDefault();
+                                                      openNotif(n);
+                                                   }
+                                                }}
+                                                tabIndex={0}
+                                                role='button'
+                                             >
+                                                <div className='barangayNotifIcon'>
+                                                   <NotifIcon type={meta.icon} />
                                                 </div>
 
-                                                <div className='barangayNotifItemMessage'>
-                                                   {n.data?.message}
+                                                <div className='barangayNotifText'>
+                                                   <div className='barangayNotifItemTop'>
+                                                      <span className='barangayNotifItemTitle'>
+                                                         {n.data?.title}
+                                                      </span>
+                                                      <span className='barangayNotifBadge'>
+                                                         {meta.label}
+                                                      </span>
+                                                   </div>
+
+                                                   <div className='barangayNotifItemMessage'>
+                                                      {n.data?.message}
+                                                   </div>
+
+                                                   <div className='barangayNotifItemTime'>
+                                                      {timeAgo(n.created_at)}
+                                                   </div>
                                                 </div>
 
-                                                <div className='barangayNotifItemTime'>
-                                                   {timeAgo(n.created_at)}
-                                                </div>
-                                             </div>
+                                                {isUnread && <span className='barangayNotifDot' />}
 
-                                             {isUnread && <span className='barangayNotifDot' />}
+                                                <span className='barangayNotifChevron'>
+                                                   <NotifIcon type='chevron-right' size={18} />
+                                                </span>
+                                             </li>
+                                          );
+                                       })}
+                                    </ul>
+                                 </div>
+                              ))}
 
-                                             <span className='barangayNotifChevron'>
-                                                <NotifIcon type='chevron-right' size={18} />
-                                             </span>
-                                          </li>
-                                       );
-                                    })}
-                                 </ul>
-                              </div>
-                           ))}
+                              {nextPage && currentPage === totalPages && (
+                                 <div className='barangayNotifLoadMore'>
+                                    <button
+                                       className='barangayNotifGhostBtn'
+                                       onClick={loadMore}
+                                       disabled={loadingMore}
+                                    >
+                                       {loadingMore ? 'Loading...' : 'Load older notifications'}
+                                    </button>
+                                 </div>
+                              )}
+                           </div>
 
-                           {nextPage && (
-                              <div className='barangayNotifLoadMore'>
+                           {/* Pager */}
+                           <div className='barangayNotifPager'>
+                              <span className='barangayNotifPagerInfo'>
+                                 Showing {pageStart + 1}-{pageEnd} of {visible.length}
+                              </span>
+
+                              <div className='barangayNotifPagerBtns'>
                                  <button
-                                    className='barangayNotifGhostBtn'
-                                    onClick={loadMore}
-                                    disabled={loadingMore}
+                                    type='button'
+                                    className='barangayNotifPagerBtn'
+                                    disabled={currentPage === 1}
+                                    onClick={() => changePage(currentPage - 1)}
                                  >
-                                    {loadingMore ? 'Loading...' : 'Load older notifications'}
+                                    Previous
+                                 </button>
+                                 <span className='barangayNotifPagerInfo'>
+                                    Page {currentPage} of {totalPages}
+                                 </span>
+                                 <button
+                                    type='button'
+                                    className='barangayNotifPagerBtn'
+                                    disabled={currentPage === totalPages}
+                                    onClick={() => changePage(currentPage + 1)}
+                                 >
+                                    Next
                                  </button>
                               </div>
-                           )}
-                        </div>
+                           </div>
+                        </>
                      )}
 
                   </div>

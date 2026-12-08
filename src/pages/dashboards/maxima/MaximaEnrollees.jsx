@@ -94,7 +94,7 @@ const WITHDRAW_REASONS = [
 ];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
 const SEARCH_DEBOUNCE_MS = 300;
-
+const PAGE_SIZE = 10;
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -224,6 +224,8 @@ function MaximaEnrollees() {
 
    const [search, setSearch] = useState('');
    const [statusFilter, setStatusFilter] = useState('');
+   const [page, setPage] = useState(1);
+   const panelRef = useRef(null);
    const [updatingId, setUpdatingId] = useState(null);
    const [updatingDocId, setUpdatingDocId] = useState(null);
 
@@ -254,12 +256,6 @@ function MaximaEnrollees() {
    const [withdrawBusy, setWithdrawBusy] = useState(false);
    const [withdrawError, setWithdrawError] = useState('');
 
-   // Default requirements modal
-   const [showDefaults, setShowDefaults] = useState(false);
-   const [defaults, setDefaults] = useState([]);
-   const [newDefault, setNewDefault] = useState('');
-   const [defaultsBusy, setDefaultsBusy] = useState(false);
-   const [defaultsError, setDefaultsError] = useState('');
 
    // Only the newest request may update the page (older responses are ignored)
    const latestRequest = useRef(0);
@@ -301,7 +297,7 @@ function MaximaEnrollees() {
 
    // Escape closes whichever modal is open (never by clicking outside),
    // and the page behind it is locked while a modal is open
-   const modalOpen = Boolean(selected) || showDefaults || Boolean(enrollTarget) || Boolean(withdrawTarget);
+   const modalOpen = Boolean(selected) || Boolean(enrollTarget) || Boolean(withdrawTarget);
 
    useEffect(() => {
       if (!modalOpen) return undefined;
@@ -312,8 +308,6 @@ function MaximaEnrollees() {
             if (!withdrawBusy) setWithdrawTarget(null);
          } else if (enrollTarget) {
             if (!enrollBusy) setEnrollTarget(null);
-         } else if (showDefaults) {
-            setShowDefaults(false);
          } else {
             setSelectedId(null);
             setError(null);
@@ -328,7 +322,7 @@ function MaximaEnrollees() {
          window.removeEventListener('keydown', onKeyDown);
          document.body.style.overflow = previousOverflow;
       };
-   }, [modalOpen, showDefaults, enrollTarget, enrollBusy, withdrawTarget, withdrawBusy]);
+   }, [modalOpen, enrollTarget, enrollBusy, withdrawTarget, withdrawBusy]);
 
    /* ---- enrollee actions ---- */
 
@@ -485,58 +479,26 @@ function MaximaEnrollees() {
       }
    }
 
-   /* ---- default requirements ---- */
-
-   async function openDefaults() {
-      setShowDefaults(true);
-      setDefaultsError('');
-      setNewDefault('');
-      try {
-         setDefaults(await api('/api/maxima/default-requirements'));
-      } catch (err) {
-         setDefaultsError(err.message);
-      }
-   }
-
-   async function addDefault() {
-      const name = newDefault.trim();
-      if (!name) return;
-
-      setDefaultsBusy(true);
-      setDefaultsError('');
-      try {
-         await api('/api/maxima/default-requirements', 'POST', { name });
-         setNewDefault('');
-         setDefaults(await api('/api/maxima/default-requirements'));
-         await fetchEnrollees();
-      } catch (err) {
-         setDefaultsError(err.message);
-      } finally {
-         setDefaultsBusy(false);
-      }
-   }
-
-   async function removeDefault(item) {
-      if (!window.confirm(`Remove "${item.name}" from the default requirements? It will be removed from Accepted OSY who haven't submitted it yet.`)) {
-         return;
-      }
-
-      setDefaultsBusy(true);
-      setDefaultsError('');
-      try {
-         await api(`/api/maxima/default-requirements/${item.id}`, 'DELETE');
-         setDefaults(await api('/api/maxima/default-requirements'));
-         await fetchEnrollees();
-      } catch (err) {
-         setDefaultsError(err.message);
-      } finally {
-         setDefaultsBusy(false);
-      }
-   }
-
    /* ---- derived values ---- */
 
    const total = counts.accepted + counts.ongoing + counts.completed;
+
+   // Pagination
+   const totalPages = Math.max(1, Math.ceil(enrollees.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pageItems = enrollees.slice(pageStart, pageStart + PAGE_SIZE);
+   const pageEnd = pageStart + pageItems.length;
+
+   // Back to page 1 when the search or filter changes
+   useEffect(() => {
+      setPage(1);
+   }, [search, statusFilter]);
+
+   function changePage(next) {
+      setPage(next);
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
 
    const selectedProgram = selected?.training_program ?? null;
    const selectedValidity = VALIDITY[selectedProgram?.validity_status];
@@ -565,9 +527,7 @@ function MaximaEnrollees() {
                         </p>
                      </div>
 
-                     <button type='button' className='enrolleesActionBtn' onClick={openDefaults}>
-                        Default requirements
-                     </button>
+
                   </div>
 
                   <div className='enrolleesSummary'>
@@ -589,7 +549,7 @@ function MaximaEnrollees() {
                      </div>
                   </div>
 
-                  <div className='enrolleesPanel'>
+                  <div className='enrolleesPanel' ref={panelRef}>
                      <div className='enrolleesToolbar'>
                         <input
                            className='enrolleesSearch'
@@ -613,7 +573,7 @@ function MaximaEnrollees() {
                         </select>
                      </div>
 
-                     {error && !selected && !showDefaults && (
+                     {error && !selected && (
                         <p className='enrolleesError' role='alert'>{error}</p>
                      )}
 
@@ -622,6 +582,7 @@ function MaximaEnrollees() {
                      ) : enrollees.length === 0 ? (
                         <p className='enrolleesEmpty'>No enrollees found.</p>
                      ) : (
+                        <>
                         <div className='enrolleesTableWrap'>
                            <table className='enrolleesTable'>
                               <thead>
@@ -636,7 +597,7 @@ function MaximaEnrollees() {
                                  </tr>
                               </thead>
                               <tbody>
-                                 {enrollees.map((e) => {
+                                 {pageItems.map((e) => {
                                     const validity = VALIDITY[e.training_program?.validity_status];
 
                                     return (
@@ -713,106 +674,41 @@ function MaximaEnrollees() {
                               </tbody>
                            </table>
                         </div>
+
+                        {/* Pager */}
+                        <div className='enrolleesPager'>
+                           <span className='enrolleesPagerInfo'>
+                              Showing {pageStart + 1}-{pageEnd} of {enrollees.length}
+                           </span>
+
+                           <div className='enrolleesPagerBtns'>
+                              <button
+                                 type='button'
+                                 className='enrolleesPagerBtn'
+                                 disabled={currentPage === 1}
+                                 onClick={() => changePage(currentPage - 1)}
+                              >
+                                 Previous
+                              </button>
+                              <span className='enrolleesPagerInfo'>
+                                 Page {currentPage} of {totalPages}
+                              </span>
+                              <button
+                                 type='button'
+                                 className='enrolleesPagerBtn'
+                                 disabled={currentPage === totalPages}
+                                 onClick={() => changePage(currentPage + 1)}
+                              >
+                                 Next
+                              </button>
+                           </div>
+                        </div>
+                        </>
                      )}
                   </div>
                </div>
             </div>
          </div>
-
-         {/* Default requirements modal */}
-         {showDefaults && (
-            <div className='enrolleesModalOverlay'>
-               <div
-                  className='enrolleesModal'
-                  role='dialog'
-                  aria-modal='true'
-                  aria-labelledby='enrolleesDefaultsTitle'
-               >
-                  <div className='enrolleesModalHeader'>
-                     <div>
-                        <h2 id='enrolleesDefaultsTitle' className='enrolleesModalName'>
-                           Default requirements
-                        </h2>
-                        <p className='enrolleesMuted'>
-                           Applies to every program. OSY see this list in Avail Courses, and it
-                           also shows in Program Management.
-                        </p>
-                     </div>
-                     <button
-                        type='button'
-                        className='enrolleesModalClose'
-                        onClick={() => setShowDefaults(false)}
-                        aria-label='Close'
-                     >
-                        &times;
-                     </button>
-                  </div>
-
-                  <div className='enrolleesModalBody'>
-                     {defaultsError && <p className='enrolleesError' role='alert'>{defaultsError}</p>}
-
-                     <section className='enrolleesSection'>
-                        <h3 className='enrolleesSectionTitle'>Current list</h3>
-
-                        {defaults.length === 0 ? (
-                           <p className='enrolleesMuted'>No default requirements yet.</p>
-                        ) : (
-                           <div className='enrolleesDocList'>
-                              {defaults.map((item) => (
-                                 <div className='enrolleesDocItem' key={item.id}>
-                                    <span className='enrolleesDetailValue'>{item.name}</span>
-                                    <button
-                                       type='button'
-                                       className='enrolleesViewBtn'
-                                       onClick={() => removeDefault(item)}
-                                       disabled={defaultsBusy}
-                                    >
-                                       Remove
-                                    </button>
-                                 </div>
-                              ))}
-                           </div>
-                        )}
-                     </section>
-
-                     <section className='enrolleesSection'>
-                        <h3 className='enrolleesSectionTitle'>Add a requirement</h3>
-                        <div className='enrolleesActions'>
-                           <input
-                              className='enrolleesSearch'
-                              type='text'
-                              placeholder='e.g. Safety waiver'
-                              aria-label='New requirement name'
-                              maxLength={100}
-                              value={newDefault}
-                              onChange={(e) => setNewDefault(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Enter' && addDefault()}
-                              disabled={defaultsBusy}
-                           />
-                           <button
-                              type='button'
-                              className='enrolleesActionBtn'
-                              onClick={addDefault}
-                              disabled={defaultsBusy || !newDefault.trim()}
-                           >
-                              Add
-                           </button>
-                        </div>
-                        <p className='enrolleesMuted'>
-                           New requirements are added as pending to every OSY who is still Accepted.
-                           OSY who already started training are not affected.
-                        </p>
-                     </section>
-                  </div>
-
-                  <div className='enrolleesModalFooter'>
-                     <button type='button' className='enrolleesViewBtn' onClick={() => setShowDefaults(false)}>
-                        Close
-                     </button>
-                  </div>
-               </div>
-            </div>
-         )}
 
          {/* Enrollee details modal */}
          {selected && (
@@ -1000,7 +896,7 @@ function MaximaEnrollees() {
                                  </button>
                               </div>
                               <p className='enrolleesMuted'>
-                                 Added only for this OSY, as Pending. To add one for everyone, use Default requirements.
+                                 Added only for this OSY, as Pending. The OSY (in-app and email) and the SK are notified. To add one for everyone, use Default requirements in Program Management.
                               </p>
                            </>
                         )}

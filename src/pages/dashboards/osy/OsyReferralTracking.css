@@ -357,3 +357,18 @@
       align-items: flex-start;
    }
 }
+/* Program details */
+.orProgramMeta {
+   margin: 2px 0 0;
+   font-size: 13px;
+   color: #62705F;
+}
+
+.orRegNotice {
+   margin: 0 0 12px;
+   padding: 0 0 0 12px;
+   border-left: 3px solid #96701E;
+   font-size: 13.5px;
+   line-height: 1.5;
+   color: #7A5A17;
+}

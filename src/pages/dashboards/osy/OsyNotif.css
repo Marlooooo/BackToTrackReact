@@ -1,3 +1,7 @@
+/* OSY notifications: tabs, compact notification cards, pagination, and a program preview modal. */
+
+/* ---------- Page layout ---------- */
+
 .osyNotifBody {
    display: flex;
    flex-direction: row;
@@ -20,7 +24,7 @@
    min-height: 0;
    margin: 0;
    padding: 32px 48px 44px;
-   background: #F5F7F5;
+   background: #F5F6F8;
    overflow-y: auto;
    text-align: left;
 }
@@ -30,7 +34,8 @@
    margin: 0;
 }
 
-/* Header */
+/* ---------- Header ---------- */
+
 .osyNotifBody .osyNotifTopRow {
    display: flex;
    justify-content: space-between;
@@ -41,43 +46,46 @@
 
 .osyNotifBody .osyNotifTitle {
    margin: 0;
-   font-size: 2em;
+   font-size: 32px;
    font-weight: 700;
    line-height: 1.2;
-   color: #14201A;
+   color: #111827;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifSubtitle {
    margin: 4px 0 0;
    font-size: 13.5px;
-   color: #62705F;
+   color: #6B7280;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifMarkAll {
-   border: 1px solid #DCE6DE;
-   background: #FFFFFF;
-   color: #3D4A3F;
+   padding: 8px 14px;
+   border: 1px solid #D9DDE3;
    border-radius: 8px;
-   padding: 10px 18px;
-   font-size: 13.5px;
+   background: #FFFFFF;
+   color: #374151;
+   font-size: 13px;
    font-weight: 600;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    outline: none;
-   font-family: "Nunito", sans-serif;
+   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .osyNotifBody .osyNotifMarkAll:hover {
-   background: #F1F4F1;
+   background: #F3F4F6;
+   border-color: #C4CAD3;
 }
 
-/* Tabs */
+/* ---------- Tabs ---------- */
+
 .osyNotifBody .osyNotifTabs {
    display: flex;
    gap: 22px;
    margin-bottom: 16px;
-   border-bottom: 1px solid #E7ECE8;
+   border-bottom: 1px solid #E2E5EA;
 }
 
 .osyNotifBody .osyNotifTab {
@@ -90,69 +98,75 @@
    border-bottom: 2px solid transparent;
    border-radius: 0;
    background: none;
-   color: #8A968A;
-   font-size: 14px;
+   color: #6B7280;
+   font-size: 13.5px;
    font-weight: 600;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    outline: none;
-   font-family: "Nunito", sans-serif;
+   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .osyNotifBody .osyNotifTab:hover {
    background: none;
-   color: #1E5B3F;
+   color: #111827;
 }
 
 .osyNotifBody .osyNotifTab.osyNotifTabActive {
-   color: #1E5B3F;
-   border-bottom: 2px solid #2F6E4F;
+   color: #243B7A;
+   border-bottom: 2px solid #243B7A;
 }
 
 .osyNotifBody .osyNotifBadge {
    display: inline-block;
-   padding: 3px 12px;
+   padding: 2px 9px;
    border-radius: 999px;
-   background: #F0F1EE;
-   color: #62705F;
+   background: #E9ECF0;
+   color: #4B5563;
    font-size: 11.5px;
    font-weight: 700;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifTabActive .osyNotifBadge {
-   background: #E3F0E7;
-   color: #2F6E4F;
+   background: #E3E8F5;
+   color: #243B7A;
 }
 
-/* List */
+/* ---------- Notification cards ---------- */
+
 .osyNotifBody .osyNotifList {
    display: flex;
    flex-direction: column;
-   gap: 12px;
+   gap: 8px;
 }
 
 .osyNotifBody .osyNotifItem {
    display: flex;
    align-items: flex-start;
-   gap: 14px;
-   padding: 14px;
+   gap: 12px;
+   padding: 12px 16px;
    background: #FFFFFF;
-   border: 1px solid #E7ECE8;
-   border-radius: 16px;
-   box-shadow: 0 1px 3px rgba(20, 32, 26, 0.04);
+   border: 1px solid #E2E5EA;
+   border-radius: 12px;
    cursor: pointer;
    transition: background 0.15s ease, border-color 0.15s ease;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifItem:hover {
-   border-color: #DCE6DE;
-   background: #FAFBF9;
+   border-color: #C4CAD3;
+   background: #FAFBFC;
 }
 
+/* Unread cards: a faint blue tint, bold title, and a dot on the right */
 .osyNotifBody .osyNotifItem.osyNotifUnread {
-   border-color: #CFE3D5;
-   background: #F3F8F4;
+   border-color: #D5DDF0;
+   background: #F7F9FE;
+}
+
+.osyNotifBody .osyNotifItem.osyNotifUnread:hover {
+   background: #F1F5FD;
 }
 
 .osyNotifBody .osyNotifIcon {
@@ -160,16 +174,21 @@
    display: flex;
    align-items: center;
    justify-content: center;
-   width: 40px;
-   height: 40px;
-   border-radius: 50%;
-   background: #E3F0E7;
-   color: #2F6E4F;
+   width: 36px;
+   height: 36px;
+   border-radius: 10px;
+   background: #E3E8F5;
+   color: #243B7A;
+}
+
+.osyNotifBody .osyNotifIcon svg {
+   width: 18px;
+   height: 18px;
 }
 
 .osyNotifBody .osyNotifRead .osyNotifIcon {
-   background: #F0F1EE;
-   color: #94A092;
+   background: #F0F2F5;
+   color: #9CA3AF;
 }
 
 .osyNotifBody .osyNotifText {
@@ -178,62 +197,112 @@
 }
 
 .osyNotifBody .osyNotifItemTitle {
-   margin-bottom: 4px;
-   font-size: 16px;
+   margin-bottom: 2px;
+   font-size: 14px;
    font-weight: 700;
-   line-height: 1.3;
-   color: #1E5B3F;
+   line-height: 1.35;
+   color: #111827;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifRead .osyNotifItemTitle {
    font-weight: 600;
-   color: #62705F;
+   color: #4B5563;
 }
 
 .osyNotifBody .osyNotifItemMessage {
-   margin-bottom: 8px;
+   margin-bottom: 6px;
    font-size: 13px;
    line-height: 1.45;
-   color: #62705F;
+   color: #4B5563;
+   font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifRead .osyNotifItemMessage {
+   color: #6B7280;
+}
+
+.osyNotifBody .osyNotifDeadline {
+   margin-top: 6px;
+   font-size: 12.5px;
+   font-weight: 700;
+   color: #B45309;
+   font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifReqList {
+   margin: 6px 0 0;
+   padding: 0 0 0 18px;
+   font-size: 12.5px;
+   line-height: 1.5;
+   color: #4B5563;
+   font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifItemMeta {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+}
+
+/* Space above the meta row only when it follows a deadline or requirements */
+.osyNotifBody .osyNotifDeadline + .osyNotifItemMeta,
+.osyNotifBody .osyNotifReqList + .osyNotifItemMeta {
+   margin-top: 6px;
+}
+
+.osyNotifBody .osyNotifItemTag {
+   display: inline-block;
+   padding: 1px 8px;
+   border-radius: 6px;
+   background: #EEF0F3;
+   color: #4B5563;
+   font-size: 11px;
+   font-weight: 600;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifItemTime {
-   font-size: 12.5px;
-   color: #94A092;
+   font-size: 12px;
+   color: #9CA3AF;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifDot {
    flex-shrink: 0;
-   width: 10px;
-   height: 10px;
+   width: 8px;
+   height: 8px;
    margin-top: 6px;
    border-radius: 50%;
-   background: #2F6E4F;
-   box-shadow: 0 0 0 4px #E3F0E7;
+   background: #2F5FD0;
 }
 
-/* Empty / loading / error */
+/* Level colors (unread only, read cards stay gray) */
+.osyNotifBody .osyNotifUnread .osyNotifIconInfo    { background: #E3E8F5; color: #243B7A; }
+.osyNotifBody .osyNotifUnread .osyNotifIconSuccess { background: #E3F0E7; color: #2F6E4F; }
+.osyNotifBody .osyNotifUnread .osyNotifIconWarning { background: #FBF0DD; color: #96701E; }
+.osyNotifBody .osyNotifUnread .osyNotifIconDanger  { background: #FBEBEB; color: #A23E3E; }
+
+/* ---------- Empty / loading / error ---------- */
+
 .osyNotifBody .osyNotifState {
    display: flex;
    flex-direction: column;
    align-items: center;
    gap: 6px;
-   padding: 60px 24px;
+   padding: 48px 24px;
    background: #FFFFFF;
-   border: 1px dashed #DCE6DE;
-   border-radius: 16px;
-   color: #62705F;
+   border: 1px solid #E2E5EA;
+   border-radius: 12px;
+   color: #6B7280;
    font-size: 13px;
    text-align: center;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifStateTitle {
-   color: #1E5B3F;
-   font-size: 16px;
+   color: #111827;
+   font-size: 15px;
    font-weight: 700;
    line-height: 1.3;
    font-family: "Open Sans", sans-serif;
@@ -249,15 +318,63 @@
    display: flex;
    align-items: center;
    justify-content: center;
-   width: 56px;
-   height: 56px;
-   margin-bottom: 8px;
+   width: 48px;
+   height: 48px;
+   margin-bottom: 6px;
    border-radius: 50%;
-   background: #E3F0E7;
-   color: #2F6E4F;
+   background: #EEF0F3;
+   color: #6B7280;
 }
 
-/* Preview modal */
+/* ---------- Pagination ---------- */
+
+.osyNotifBody .osyNotifPager {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   margin-top: 16px;
+}
+
+.osyNotifBody .osyNotifPagerBtns {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+}
+
+.osyNotifBody .osyNotifPagerInfo {
+   color: #6B7280;
+   font-size: 12.5px;
+   font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifPagerBtn {
+   height: 32px;
+   padding: 0 14px;
+   border: 1px solid #D9DDE3;
+   border-radius: 8px;
+   background: #FFFFFF;
+   color: #374151;
+   font-size: 12.5px;
+   font-weight: 600;
+   font-family: "Nunito", sans-serif;
+   cursor: pointer;
+   outline: none;
+   transition: background 0.15s ease;
+}
+
+.osyNotifBody .osyNotifPagerBtn:hover:not(:disabled) {
+   background: #F3F4F6;
+}
+
+.osyNotifBody .osyNotifPagerBtn:disabled {
+   opacity: 0.5;
+   cursor: not-allowed;
+}
+
+/* ---------- Preview modal ---------- */
+
 .osyNotifBody .osyNotifOverlay {
    position: fixed;
    inset: 0;
@@ -266,7 +383,7 @@
    align-items: center;
    justify-content: center;
    padding: 20px;
-   background: rgba(16, 23, 18, 0.5);
+   background: rgba(17, 24, 39, 0.5);
 }
 
 .osyNotifBody .osyNotifModal {
@@ -276,8 +393,8 @@
    max-width: 560px;
    max-height: 90vh;
    background: #FFFFFF;
-   border-radius: 16px;
-   box-shadow: 0 24px 60px rgba(16, 23, 18, 0.28);
+   border-radius: 14px;
+   box-shadow: 0 24px 48px rgba(17, 24, 39, 0.24);
    overflow: hidden;
    text-align: left;
    font-family: "Nunito", sans-serif;
@@ -288,31 +405,33 @@
    align-items: center;
    justify-content: space-between;
    padding: 16px 28px;
-   border-bottom: 1px solid #E7ECE8;
+   border-bottom: 1px solid #E9ECF0;
 }
 
 .osyNotifBody .osyNotifModalHeading {
-   font-size: 16px;
+   font-size: 15px;
    font-weight: 700;
-   color: #1E5B3F;
+   color: #111827;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalClose {
-   width: 34px;
-   height: 34px;
+   width: 32px;
+   height: 32px;
    border: none;
-   border-radius: 50%;
+   border-radius: 8px;
    background: transparent;
-   color: #29332C;
-   font-size: 16px;
+   color: #6B7280;
+   font-size: 15px;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    outline: none;
-   font-family: "Nunito", sans-serif;
+   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .osyNotifBody .osyNotifModalClose:hover {
-   background: #F1F4F1;
+   background: #F3F4F6;
+   color: #111827;
 }
 
 .osyNotifBody .osyNotifModalBody {
@@ -326,25 +445,25 @@
    width: 100%;
    max-height: 240px;
    margin-bottom: 18px;
-   border-radius: 12px;
+   border-radius: 10px;
    object-fit: cover;
-   background: #E3F0E7;
+   background: #EEF0F3;
 }
 
 .osyNotifBody .osyNotifModalName {
    margin-bottom: 8px;
-   font-size: 22px;
+   font-size: 20px;
    font-weight: 700;
    line-height: 1.25;
-   color: #14201A;
+   color: #111827;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalDesc {
    margin-bottom: 22px;
-   font-size: 14px;
+   font-size: 13.5px;
    line-height: 1.65;
-   color: #29332C;
+   color: #374151;
    white-space: pre-line;
    font-family: "Nunito", sans-serif;
 }
@@ -354,8 +473,9 @@
    grid-template-columns: 1fr 1fr;
    gap: 16px;
    padding: 14px 16px;
-   background: #F5F7F5;
-   border-radius: 12px;
+   background: #F5F6F8;
+   border: 1px solid #E9ECF0;
+   border-radius: 10px;
 }
 
 .osyNotifBody .osyNotifModalDetail {
@@ -365,24 +485,26 @@
 }
 
 .osyNotifBody .osyNotifModalLabel {
-   font-size: 12.5px;
-   font-weight: 700;
-   color: #3D4A3F;
+   font-size: 11px;
+   font-weight: 600;
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+   color: #6B7280;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalValue {
    font-size: 13px;
    font-weight: 400;
-   color: #62705F;
+   color: #111827;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalState {
    padding: 40px 0;
-   font-size: 13.5px;
+   font-size: 13px;
    text-align: center;
-   color: #62705F;
+   color: #6B7280;
    font-family: "Nunito", sans-serif;
 }
 
@@ -395,144 +517,66 @@
    justify-content: flex-end;
    gap: 10px;
    padding: 16px 28px;
-   border-top: 1px solid #E7ECE8;
+   border-top: 1px solid #E9ECF0;
    background: #FFFFFF;
 }
 
 .osyNotifBody .osyNotifBtnSecondary,
 .osyNotifBody .osyNotifBtnPrimary {
    border-radius: 8px;
-   font-size: 13.5px;
+   font-size: 13px;
+   font-family: "Nunito", sans-serif;
    cursor: pointer;
    outline: none;
-   font-family: "Nunito", sans-serif;
+   transition: background 0.15s ease;
 }
 
 .osyNotifBody .osyNotifBtnSecondary {
-   border: 1px solid #DCE6DE;
+   padding: 9px 16px;
+   border: 1px solid #D9DDE3;
    background: transparent;
-   color: #3D4A3F;
-   padding: 10px 18px;
+   color: #374151;
    font-weight: 600;
 }
 
 .osyNotifBody .osyNotifBtnSecondary:hover {
-   background: #F1F4F1;
+   background: #F3F4F6;
 }
 
 .osyNotifBody .osyNotifBtnPrimary {
+   padding: 9px 18px;
    border: none;
-   background: #2F6E4F;
+   background: #243B7A;
    color: #FFFFFF;
-   padding: 10px 20px;
    font-weight: 700;
 }
 
 .osyNotifBody .osyNotifBtnPrimary:hover {
-   background: #1E5B3F;
+   background: #1C2F63;
 }
 
-/* Focus */
+/* ---------- Focus states (keyboard) ---------- */
+
 .osyNotifBody .osyNotifMarkAll:focus-visible,
 .osyNotifBody .osyNotifTab:focus-visible,
 .osyNotifBody .osyNotifItem:focus-visible,
+.osyNotifBody .osyNotifPagerBtn:focus-visible,
 .osyNotifBody .osyNotifModalClose:focus-visible,
 .osyNotifBody .osyNotifBtnSecondary:focus-visible,
 .osyNotifBody .osyNotifBtnPrimary:focus-visible {
-   outline: 2px solid #2F6E4F;
+   outline: 2px solid #243B7A;
    outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-   .osyNotifBody .osyNotifItem {
-      transition: none;
-   }
-}
+/* ---------- Smaller screens ---------- */
 
-/* Responsive */
-@media (max-width: 640px) {
-   .osyNotifBody {
-      flex-direction: column;
-   }
-
-   .osyNotifBody .osyNotifContent {
-      padding: 20px 20px 32px;
-   }
-
-   .osyNotifBody .osyNotifTopRow {
-      flex-direction: column;
-   }
-
-   .osyNotifBody .osyNotifModalGrid {
-      grid-template-columns: 1fr;
-   }
-}
-
-/* Level colors (unread only, read items stay gray) */
-.osyNotifBody .osyNotifUnread .osyNotifIconInfo {
-   background: #E6EEF8;
-   color: #2F5E8E;
-}
-
-.osyNotifBody .osyNotifUnread .osyNotifIconSuccess {
-   background: #E3F0E7;
-   color: #2F6E4F;
-}
-
-.osyNotifBody .osyNotifUnread .osyNotifIconWarning {
-   background: #FBF1DC;
-   color: #9A6A12;
-}
-
-.osyNotifBody .osyNotifUnread .osyNotifIconDanger {
-   background: #FBEBEB;
-   color: #A23E3E;
-}
-
-/* Category tag next to the time */
-.osyNotifBody .osyNotifItemMeta {
-   display: flex;
-   align-items: center;
-   gap: 10px;
-}
-
-.osyNotifBody .osyNotifItemTag {
-   display: inline-block;
-   padding: 2px 10px;
-   border-radius: 999px;
-   background: #F0F1EE;
-   color: #62705F;
-   font-size: 11.5px;
-   font-weight: 600;
-   font-family: "Nunito", sans-serif;
-}
 @media (max-width: 768px) {
+   /* The sidebar's burger button is fixed at the top left, so leave room for it */
    .osyNotifBody .osyNotifContent {
       padding-top: 72px;
-   }
-}
-.osyNotifReqList{
-   margin: 8px 0px 0px 0px;
-   padding: 0px 0px 0px 18px;
-   font-size: 0.85rem;
-   line-height: 1.6;
-   color: #5f6f82;
-}
-.osyNotifDeadline{
-   margin-top: 8px;
-   font-size: 0.85rem;
-   font-weight: 700;
-   color: #b45309;
-}
-/* Mobile overflow fix */
-@media (max-width: 768px) {
-
-   /* no sideways scrolling */
-   .osyNotifBody .osyNotifContent {
       overflow-x: hidden;
    }
 
-   /* tabs fit the screen */
    .osyNotifBody .osyNotifTabs {
       gap: 14px;
       overflow-x: auto;
@@ -557,9 +601,43 @@
       font-size: 11px;
    }
 
-   /* long text wraps */
+   /* Long text wraps instead of pushing the page sideways */
    .osyNotifBody .osyNotifItemTitle,
    .osyNotifBody .osyNotifItemMessage {
       overflow-wrap: anywhere;
+   }
+}
+
+@media (max-width: 640px) {
+   .osyNotifBody {
+      flex-direction: column;
+   }
+
+   .osyNotifBody .osyNotifContent {
+      padding: 72px 20px 32px;
+   }
+
+   .osyNotifBody .osyNotifTopRow {
+      flex-direction: column;
+   }
+
+   .osyNotifBody .osyNotifModalGrid {
+      grid-template-columns: 1fr;
+   }
+}
+
+@media (max-width: 520px) {
+   .osyNotifBody .osyNotifPager {
+      justify-content: center;
+   }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+   .osyNotifBody .osyNotifItem,
+   .osyNotifBody .osyNotifTab,
+   .osyNotifBody .osyNotifMarkAll,
+   .osyNotifBody .osyNotifPagerBtn {
+      transition: none;
    }
 }

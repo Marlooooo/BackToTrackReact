@@ -64,6 +64,15 @@ function formatPercent(value) {
    return `${Math.round(Number(value) * 10) / 10}%`;
 }
 
+// Training length, for example 23 days (178 hrs)
+function formatDuration(program) {
+   const days = program?.duration_days;
+   const hours = program?.duration_hours;
+   if (!days && !hours) return '';
+   if (days && hours) return `${days} days (${hours} hrs)`;
+   return days ? `${days} days` : `${hours} hrs`;
+}
+
 function attendanceHint(rate) {
    if (rate === null || rate === undefined) return 'Your attendance will show up here once your trainer records it.';
    if (rate >= 90) return 'Great attendance. Keep it up!';
@@ -193,6 +202,24 @@ function TrainingCard({ training, reasonOptions, onReasonsSaved, hasTabs }) {
          )}
 
          <div className="opInfoGrid">
+            {training.program?.sector && (
+               <div className="opInfoItem">
+                  <i className="las la-layer-group"></i>
+                  <div><span>Sector</span><strong>{training.program.sector}</strong></div>
+               </div>
+            )}
+            {formatDuration(training.program) && (
+               <div className="opInfoItem">
+                  <i className="las la-hourglass-half"></i>
+                  <div><span>Program length</span><strong>{formatDuration(training.program)}</strong></div>
+               </div>
+            )}
+            {training.program?.ctpr_number && (
+               <div className="opInfoItem">
+                  <i className="las la-certificate"></i>
+                  <div><span>CTPR number</span><strong>{training.program.ctpr_number}</strong></div>
+               </div>
+            )}
             <div className="opInfoItem">
                <i className="las la-map-marker"></i>
                <div><span>Venue</span><strong>{training.venue || '—'}</strong></div>
@@ -219,6 +246,12 @@ function TrainingCard({ training, reasonOptions, onReasonsSaved, hasTabs }) {
                   <div className="opChipBox"><strong>{attendance.late}</strong><span>Late</span></div>
                   <div className="opChipBox"><strong>{attendance.absent}</strong><span>Absent</span></div>
                   <div className="opChipBox"><strong>{attendance.excused}</strong><span>Excused</span></div>
+                  {training.program?.duration_days && (
+                     <div className="opChipBox">
+                        <strong>{attendance.days} / {training.program.duration_days}</strong>
+                        <span>Days recorded</span>
+                     </div>
+                  )}
                </div>
                {showReasonBanner && (
                   <div className="opNotice opNoticeWarn">

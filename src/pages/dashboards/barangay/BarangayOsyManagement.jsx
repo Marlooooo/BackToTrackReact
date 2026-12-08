@@ -1337,7 +1337,7 @@
                               {calculateAge(osy.birthdate) ?? "—"} /{" "}
                               {sexLabel(osy.sex)}
                            </td>
-                           <td className="osyTable__address">{osy.address}</td>
+                           <td className="osyTable__address" title={osy.address}>{osy.address}</td>
                            <td>{osy.educational_attainment || "—"}</td>
                            <td>
                               <StatusBadge status={osy.display_status ?? osy.current_status} />

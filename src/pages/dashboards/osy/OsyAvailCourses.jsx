@@ -129,10 +129,23 @@ function slotInfo(course) {
 
 const FILTERS = [
    { id: 'all', label: 'All' },
+   { id: 'recommended', label: 'Recommended for you' },
    { id: 'open', label: 'Open for enrollment' },
-   { id: 'tesda', label: 'TESDA accredited' },
    { id: 'saved', label: 'Saved' },
 ];
+
+const REFERRAL_TAG = {
+   'Referred': { label: 'Referred', tone: 'wait' },
+   'Accepted by Maxima': { label: 'Accepted', tone: 'good' },
+   'Training Started': { label: 'Enrolled', tone: 'good' },
+   'Completed': { label: 'Completed', tone: 'done' },
+   'Rejected': { label: 'Rejected', tone: 'bad' },
+   'Dropped': { label: 'Dropped', tone: 'bad' },
+   'Withdrawn': { label: 'Withdrawn', tone: 'muted' },
+};
+
+// In progress: no new referral is needed for these courses
+const ACTIVE_REFERRAL = ['Referred', 'Accepted by Maxima', 'Training Started'];
 
 const PATH_STEPS = [
    { title: 'Save a course', text: 'Bookmark the courses you are interested in.' },
@@ -157,6 +170,8 @@ function OsyAvailCourses() {
    const [copied, setCopied] = useState(false);
    const [highlightId, setHighlightId] = useState(null);
    const [courseNotFound, setCourseNotFound] = useState(false);
+   const [referralByProgram, setReferralByProgram] = useState({}); // program id -> latest referral status
+   const [recommendedRank, setRecommendedRank] = useState({}); // program id -> recommendation rank
    const [savedIds, setSavedIds] = useState(() => readStore('osySavedCourses', []));
    const [readyMap, setReadyMap] = useState(() => readStore('osyReadyRequirements', {}));
 
@@ -165,6 +180,7 @@ function OsyAvailCourses() {
 
    useEffect(() => {
       fetchCourses();
+      fetchMyData();
    }, []);
 
    useEffect(() => {
@@ -203,6 +219,33 @@ function OsyAvailCourses() {
       const timer = setTimeout(() => setHighlightId(null), 4000);
       return () => clearTimeout(timer);
    }, [highlightId, viewTarget]);
+
+   // Extra info for the tags. If either request fails, the page simply works without it.
+   async function fetchMyData() {
+      const get = (url) =>
+         fetch(url, { headers: { Accept: 'application/json' }, credentials: 'include' })
+            .then((res) => (res.ok ? res.json() : null))
+            .catch(() => null);
+
+      const [referralData, recData] = await Promise.all([
+         get('/api/osy/referrals'),
+         get('/api/osy/recommendations'),
+      ]);
+
+      // The API lists the newest referral first, so the first one found for a course is the latest
+      const byProgram = {};
+      (referralData?.referrals ?? []).forEach((r) => {
+         const id = r.program?.id;
+         if (id && !byProgram[id]) byProgram[id] = r.status;
+      });
+      setReferralByProgram(byProgram);
+
+      const ranks = {};
+      (recData?.data ?? []).forEach((r) => {
+         ranks[r.id] = r.rank;
+      });
+      setRecommendedRank(ranks);
+   }
 
    async function fetchCourses() {
       setLoading(true);
@@ -313,7 +356,7 @@ function OsyAvailCourses() {
          }
          if (sectorFilter !== 'all' && c.sector !== sectorFilter) return false;
          if (filter === 'open' && !isOpen(c)) return false;
-         if (filter === 'tesda' && !c.tesda_accredited) return false;
+         if (filter === 'recommended' && !recommendedRank[c.id]) return false;
          if (filter === 'saved' && !savedIds.includes(c.id)) return false;
          return true;
       });
@@ -322,13 +365,18 @@ function OsyAvailCourses() {
          return (a.name ?? '').localeCompare(b.name ?? '');
       });
       return list;
-   }, [courses, search, filter, sectorFilter, sort, savedIds]);
+   }, [courses, search, filter, sectorFilter, sort, savedIds, recommendedRank]);
 
    const openCount = courses.filter(isOpen).length;
-   const tesdaCount = courses.filter((c) => c.tesda_accredited).length;
    const savedCount = courses.filter((c) => savedIds.includes(c.id)).length;
+   const recommendedCount = courses.filter((c) => recommendedRank[c.id]).length;
 
    const info = viewTarget ? slotInfo(viewTarget) : null;
+   const viewRefStatus = viewTarget ? referralByProgram[viewTarget.id] : null;
+   const viewRefTag = REFERRAL_TAG[viewRefStatus];
+   const viewRecRank = viewTarget ? recommendedRank[viewTarget.id] : null;
+   const viewShowRec =
+      viewRecRank && !(ACTIVE_REFERRAL.includes(viewRefStatus) || viewRefStatus === 'Completed');
    const requirements = viewTarget ? requirementList(viewTarget) : [];
    const viewReady = viewTarget ? readyCount(viewTarget) : { total: 0, done: 0 };
    const viewReadyPct = viewReady.total > 0 ? Math.round((viewReady.done / viewReady.total) * 100) : 0;
@@ -355,30 +403,11 @@ function OsyAvailCourses() {
                         <h1>Browse Courses</h1>
                         {!loading && !error && (
                            <p className="osyCoursesSubtitle">
-                              {openCount} of {courses.length} courses are open for enrollment.
+                              {openCount} of {courses.length} courses are open for enrollment. All courses are TESDA accredited.
                            </p>
                         )}
-                        <p className="osyCoursesHeroNote">
-                           Save the courses you like and prepare the requirements. Then talk to your SK official to be referred to Maxima.
-                        </p>
                      </div>
 
-                     {!loading && !error && (
-                        <div className="osyCoursesStats">
-                           <div className="osyCoursesStat">
-                              <strong>{openCount}</strong>
-                              <span>Open now</span>
-                           </div>
-                           <div className="osyCoursesStat">
-                              <strong>{tesdaCount}</strong>
-                              <span>TESDA accredited</span>
-                           </div>
-                           <div className="osyCoursesStat">
-                              <strong>{savedCount}</strong>
-                              <span>Saved by you</span>
-                           </div>
-                        </div>
-                     )}
                   </div>
 
                   <div className="osyCoursesPath">
@@ -418,7 +447,7 @@ function OsyAvailCourses() {
                   </div>
 
                   <div className="osyCoursesChips" role="group" aria-label="Filter courses">
-                     {FILTERS.map((f) => (
+                     {FILTERS.filter((f) => f.id !== 'recommended' || recommendedCount > 0).map((f) => (
                         <button
                            key={f.id}
                            className={`osyCoursesChip ${filter === f.id ? 'osyCoursesChipOn' : ''}`}
@@ -427,6 +456,7 @@ function OsyAvailCourses() {
                         >
                            {f.label}
                            {f.id === 'saved' && savedCount > 0 && ` (${savedCount})`}
+                           {f.id === 'recommended' && ` (${recommendedCount})`}
                         </button>
                      ))}
                   </div>
@@ -517,6 +547,11 @@ function OsyAvailCourses() {
                            const isSaved = savedIds.includes(course.id);
                            const ready = readyCount(course);
                            const duration = formatDuration(course);
+                           const refStatus = referralByProgram[course.id];
+                           const refTag = REFERRAL_TAG[refStatus];
+                           const recRank = recommendedRank[course.id];
+                           const showRec =
+                              recRank && !(ACTIVE_REFERRAL.includes(refStatus) || refStatus === 'Completed');
                            return (
                               <div
                                  id={`osyCourse-${course.id}`}
@@ -529,8 +564,20 @@ function OsyAvailCourses() {
                                     ) : (
                                        <div className="osyCourseCard__imagePlaceholder"><span>COURSES</span></div>
                                     )}
-                                    {course.tesda_accredited && (
-                                       <span className="osyCourseCard__badge">TESDA accredited</span>
+
+                                    {(refTag || showRec) && (
+                                       <div className="osyCourseCard__tags">
+                                          {refTag && (
+                                             <span className={`osyCourseTag osyCourseTag--${refTag.tone}`}>
+                                                {refTag.label}
+                                             </span>
+                                          )}
+                                          {showRec && (
+                                             <span className="osyCourseTag osyCourseTag--rec">
+                                                {recRank === 1 ? 'Top match' : 'Recommended'}
+                                             </span>
+                                          )}
+                                       </div>
                                     )}
                                     <button
                                        className="osyCourseCard__save"
@@ -606,8 +653,17 @@ function OsyAvailCourses() {
                   <div className="osyDrawer__scroll">
                      <div className="osyDrawer__head">
                         <div className="osyDrawer__tags">
-                           {viewTarget.tesda_accredited && <span className="osyCourseTagAccredited">TESDA accredited</span>}
                            <span className={`osyCourseSlots osyCourseSlots--${info.tone}`}>{info.label}</span>
+                           {viewRefTag && (
+                              <span className={`osyCourseTag osyCourseTag--${viewRefTag.tone}`}>
+                                 {viewRefTag.label}
+                              </span>
+                           )}
+                           {viewShowRec && (
+                              <span className="osyCourseTag osyCourseTag--rec">
+                                 {viewRecRank === 1 ? 'Top match' : 'Recommended'}
+                              </span>
+                           )}
                         </div>
                         <h2>{viewTarget.name}</h2>
                      </div>
@@ -621,13 +677,9 @@ function OsyAvailCourses() {
                            <span className="osyCourseFieldLabel">Training center</span>
                            <span className="osyCourseFieldValue">Maxima Training Center</span>
                         </div>
-                        <div>
+                        <div className="osyDrawer__wide">
                            <span className="osyCourseFieldLabel">Availability</span>
                            <span className="osyCourseFieldValue">{info.label}</span>
-                        </div>
-                        <div>
-                           <span className="osyCourseFieldLabel">Accreditation</span>
-                           <span className="osyCourseFieldValue">{viewTarget.tesda_accredited ? 'TESDA accredited' : 'Not indicated'}</span>
                         </div>
                      </div>
 
@@ -683,6 +735,11 @@ function OsyAvailCourses() {
                         </p>
                      ) : tab === 'how' ? (
                         <>
+                           {ACTIVE_REFERRAL.includes(viewRefStatus) && (
+                              <div className="osyDrawer__notice">
+                                 You already have a referral for this course (status: {viewRefTag.label}). Follow it in My Referrals, so there is no need to be referred again.
+                              </div>
+                           )}
                            {info.tone === 'closed' && (
                               <div className="osyDrawer__notice">
                                  {info.expired

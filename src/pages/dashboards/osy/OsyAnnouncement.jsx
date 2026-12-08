@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import OsySideBar from '../../../components/osySideBar';
 import './OsyAnnouncement.css';
+
+const PAGE_SIZE = 10; // announcements shown per page
 
 function formatDateTime(value) {
    if (!value) return '—';
@@ -39,11 +41,14 @@ function initials(name) {
 }
 
 function OsyAnnouncement() {
+   const mainRef = useRef(null); // the scrolling area, so we can jump back to the top on page change
+
    const [announcements, setAnnouncements] = useState([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState(null);
    const [search, setSearch] = useState('');
    const [filter, setFilter] = useState('all');
+   const [page, setPage] = useState(1);
 
    useEffect(() => {
       fetchAnnouncements();
@@ -75,6 +80,27 @@ function OsyAnnouncement() {
       });
    }, [announcements, search, filter]);
 
+   // Pagination (on the list that is already searched and filtered)
+   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+   const currentPage = Math.min(page, totalPages);
+   const pageStart = (currentPage - 1) * PAGE_SIZE;
+   const pagedAnnouncements = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
+   function changeFilter(value) {
+      setFilter(value);
+      setPage(1);
+   }
+
+   function changeSearch(value) {
+      setSearch(value);
+      setPage(1);
+   }
+
+   function goToPage(next) {
+      setPage(next);
+      mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+   }
+
    const programCount = announcements.filter((a) => a.training_program_id).length;
    const generalCount = announcements.length - programCount;
 
@@ -88,7 +114,7 @@ function OsyAnnouncement() {
       <div className="oAnn-layout">
          <OsySideBar />
 
-         <main className="oAnn-main">
+         <main className="oAnn-main" ref={mainRef}>
             {/* ---------- Page header ---------- */}
             <header className="oAnn-header">
                <div>
@@ -139,7 +165,7 @@ function OsyAnnouncement() {
                            key={t.key}
                            type="button"
                            className={`oAnn-tab ${filter === t.key ? 'active' : ''}`}
-                           onClick={() => setFilter(t.key)}
+                           onClick={() => changeFilter(t.key)}
                         >
                            {t.label}
                            <span className="oAnn-tabCount">{t.count}</span>
@@ -153,7 +179,7 @@ function OsyAnnouncement() {
                         type="text"
                         placeholder="Search announcements..."
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => changeSearch(e.target.value)}
                      />
                   </div>
                </div>
@@ -181,7 +207,7 @@ function OsyAnnouncement() {
                      </div>
                   )}
 
-                  {filtered.map((a) => (
+                  {pagedAnnouncements.map((a) => (
                      <article
                         key={a.id}
                         className={`oAnn-row ${a.training_program ? 'program' : ''}`}
@@ -220,6 +246,35 @@ function OsyAnnouncement() {
                      </article>
                   ))}
                </div>
+
+               {!loading && totalPages > 1 && (
+                  <div className="oAnn-pager">
+                     <span className="oAnn-pagerInfo">
+                        Showing {pageStart + 1}-{pageStart + pagedAnnouncements.length} of {filtered.length}
+                     </span>
+                     <div className="oAnn-pagerBtns">
+                        <button
+                           type="button"
+                           className="oAnn-pagerBtn"
+                           onClick={() => goToPage(currentPage - 1)}
+                           disabled={currentPage === 1}
+                        >
+                           Previous
+                        </button>
+                        <span className="oAnn-pagerInfo">
+                           Page {currentPage} of {totalPages}
+                        </span>
+                        <button
+                           type="button"
+                           className="oAnn-pagerBtn"
+                           onClick={() => goToPage(currentPage + 1)}
+                           disabled={currentPage === totalPages}
+                        >
+                           Next
+                        </button>
+                     </div>
+                  </div>
+               )}
             </section>
          </main>
       </div>
