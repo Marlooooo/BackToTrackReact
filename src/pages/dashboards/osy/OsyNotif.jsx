@@ -213,7 +213,12 @@ function OsyNotif() {
          navigate('/osy/training');
          return;
       }
-
+      // recommendations changed: go to the recommendations page
+      if (n.data?.type === 'recommendations_updated') {
+         navigate('/osy/recommendations');
+         return;
+      }
+      
       // referral and training updates open My Referrals instead of the program preview
       if (n.data?.type === 'training_status') {
          navigate('/osy/referrals');
