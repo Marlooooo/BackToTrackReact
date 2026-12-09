@@ -61,6 +61,8 @@ function MaximaAnnouncement() {
    const [audienceFilter, setAudienceFilter] = useState('');
    const [page, setPage] = useState(1);
    const panelRef = useRef(null);
+   const [audienceOpen, setAudienceOpen] = useState(false);
+   const audienceRef = useRef(null);
 
    useEffect(() => {
       fetchAnnouncements();
@@ -96,6 +98,20 @@ function MaximaAnnouncement() {
          // dropdown simply stays empty
       }
    }
+
+      // Close the audience list when clicking outside it or when the popup closes
+   useEffect(() => {
+      if (!audienceOpen) return;
+      const close = (e) => {
+         if (audienceRef.current && !audienceRef.current.contains(e.target)) setAudienceOpen(false);
+      };
+      document.addEventListener('mousedown', close);
+      return () => document.removeEventListener('mousedown', close);
+   }, [audienceOpen]);
+
+   useEffect(() => {
+      if (!showForm) setAudienceOpen(false);
+   }, [showForm]);
 
    function handleChange(e) {
       setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -495,19 +511,56 @@ function MaximaAnnouncement() {
 
                      <div className="mAnn-field">
                         <label htmlFor="training_program_id">Audience</label>
-                        <select
-                           id="training_program_id"
-                           name="training_program_id"
-                           value={form.training_program_id}
-                           onChange={handleChange}
-                        >
-                           <option value="">General (no specific program)</option>
-                           {programs.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                 {programName(p)}
-                              </option>
-                           ))}
-                        </select>
+                        <div className="mAnn-pick" ref={audienceRef}>
+                           <button
+                              id="training_program_id"
+                              type="button"
+                              className={`mAnn-pickBtn ${audienceOpen ? 'open' : ''}`}
+                              onClick={() => setAudienceOpen((open) => !open)}
+                           >
+                              <span className="mAnn-pickText">
+                                 {form.training_program_id
+                                    ? programName(programs.find((p) => String(p.id) === String(form.training_program_id)))
+                                    : 'General (no specific program)'}
+                              </span>
+                              <span className="material-symbols-outlined mAnn-pickCaret">expand_more</span>
+                           </button>
+
+                           {audienceOpen && (
+                              <div className="mAnn-pickMenu">
+                                 <button
+                                    type="button"
+                                    className={`mAnn-pickItem ${!form.training_program_id ? 'selected' : ''}`}
+                                    onClick={() => {
+                                       setForm((prev) => ({ ...prev, training_program_id: '' }));
+                                       setAudienceOpen(false);
+                                    }}
+                                 >
+                                    <span className="mAnn-pickItemText">General (no specific program)</span>
+                                    {!form.training_program_id && (
+                                       <span className="material-symbols-outlined">check</span>
+                                    )}
+                                 </button>
+
+                                 {programs.map((p) => (
+                                    <button
+                                       key={p.id}
+                                       type="button"
+                                       className={`mAnn-pickItem ${String(form.training_program_id) === String(p.id) ? 'selected' : ''}`}
+                                       onClick={() => {
+                                          setForm((prev) => ({ ...prev, training_program_id: p.id }));
+                                          setAudienceOpen(false);
+                                       }}
+                                    >
+                                       <span className="mAnn-pickItemText">{programName(p)}</span>
+                                       {String(form.training_program_id) === String(p.id) && (
+                                          <span className="material-symbols-outlined">check</span>
+                                       )}
+                                    </button>
+                                 ))}
+                              </div>
+                           )}
+                        </div>
                      </div>
 
                      <div className="mAnn-formButtons">

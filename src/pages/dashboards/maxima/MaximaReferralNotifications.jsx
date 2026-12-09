@@ -36,7 +36,14 @@ const RANGES = [
 // Known notification types. Anything new falls back to a readable label.
 const TYPE_META = {
    new_referral: { label: 'New referrals', icon: 'assignment_ind' },
+   training_concern: { label: 'Concern updates', icon: 'task_alt' },
 };
+
+// route of the Maxima Progress Monitoring page
+const PROGRESS_ROUTE = '/maxima/monitoring';
+
+// types that open a page when clicked
+const LINKED_TYPES = ['new_referral', 'training_concern'];
 
 function typeMeta(type) {
    if (TYPE_META[type]) return TYPE_META[type];
@@ -171,6 +178,12 @@ function MaximaReferralNotifications() {
       if (n.data?.type === 'new_referral') {
          navigate('/maxima/referrals'); // adjust to your real Maxima referrals route
       }
+
+      if (n.data?.type === 'training_concern' && n.data?.referral_id) {
+         const params = new URLSearchParams({ referral: n.data.referral_id });
+         if (n.data.concern_id) params.append('concern', n.data.concern_id);
+         navigate(`${PROGRESS_ROUTE}?${params.toString()}`);
+      }
    }
 
    async function markAllAsRead() {
@@ -274,7 +287,7 @@ function MaximaReferralNotifications() {
                      <div>
                         <h1 className='mrn-page-title'>Notifications</h1>
                         <p className='mrn-page-subtitle'>
-                           New referrals from barangay and SK officials. {today}
+                           Referrals and concern updates from barangay and SK officials. {today}
                         </p>
                      </div>
 
@@ -444,8 +457,7 @@ function MaximaReferralNotifications() {
                               <ul className='mrn-list'>
                                  {group.items.map((n) => {
                                     const meta = typeMeta(n.data?.type);
-                                    const goes = n.data?.type === 'new_referral';
-
+                                    const goes = LINKED_TYPES.includes(n.data?.type);
                                     return (
                                        <li key={n.id} className='mrn-row'>
                                           <button

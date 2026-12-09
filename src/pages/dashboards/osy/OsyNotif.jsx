@@ -27,6 +27,55 @@ function timeAgo(dateStr) {
    });
 }
 
+const DAY_LABEL = {
+   mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun',
+};
+
+// "08:00" or "08:00:00" -> "8:00 AM"
+function formatTime(value) {
+   const [hour, minute] = String(value).split(':');
+   return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
+}
+
+function formatTimeRange(start, end) {
+   return start && end ? `${formatTime(start)} to ${formatTime(end)}` : '';
+}
+
+// "2028-10-17" -> "Oct 17, 2028"
+function formatDate(value) {
+   if (!value) return '';
+   return new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, {
+      month: 'short', day: 'numeric', year: 'numeric',
+   });
+}
+
+// Label/value pairs for the program preview. Blank values are left out.
+function programFacts(program) {
+   const days = (program.schedule_days || []).map((d) => DAY_LABEL[d] || d).join(', ');
+   const classTime = formatTimeRange(program.schedule_start, program.schedule_end);
+   const separate = days && classTime;
+
+   return [
+      ['Training days', separate ? days : ''],
+      ['Class time', separate ? classTime : ''],
+      // older programs only have a typed schedule
+      ['Schedule', separate ? '' : program.schedule],
+      ['Break', formatTimeRange(program.break_start, program.break_end)],
+      ['Duration', [
+         program.duration_days ? `${program.duration_days} days` : '',
+         program.duration_hours ? `${program.duration_hours} hours` : '',
+      ].filter(Boolean).join(', ')],
+      ['Slots left', program.slots > 0 ? `${program.slots_left ?? program.slots} of ${program.slots}` : ''],
+      ['Currently enrolled', program.enrolled_count ?? ''],
+   ].filter(([, value]) => value !== undefined && value !== null && value !== '');
+}
+
+function programStatus(program) {
+   if (program.status !== 'active') return ['Not currently open', 'osyNotifPillMuted'];
+   if (program.slots > 0 && program.slots_left === 0) return ['No slots left', 'osyNotifPillFull'];
+   return ['Open for enrollment', 'osyNotifPillOpen'];
+}
+
 const STATUS_ICON = {
    'Referred': (
       <>
@@ -219,6 +268,12 @@ function OsyNotif() {
          return;
       }
       
+      // a new announcement: open it on the Announcements page
+      if (n.data?.type === 'new_announcement') {
+         navigate(`/osy/announcements?id=${n.data.announcement_id}`);
+         return;
+      }
+
       // referral and training updates open My Referrals instead of the program preview
       if (n.data?.type === 'training_status') {
          navigate('/osy/referrals');
@@ -280,18 +335,12 @@ function OsyNotif() {
    const pagedItems = visible.slice(pageStart, pageStart + PAGE_SIZE);
 
    // details shown in the preview; only the ones that exist on your program are displayed
-   const programName = program ? (program.title ?? program.name) : '';
-   const details = program
-      ? [
-         ['Status', program.status],
-         ['Duration', program.duration],
-         ['Schedule', program.schedule],
-         ['Location', program.location ?? program.venue],
-         ['Slots', program.slots ?? program.capacity],
-         ['Start date', program.start_date],
-         ['End date', program.end_date],
-      ].filter(([, value]) => value !== undefined && value !== null && value !== '')
-      : [];
+   const programName = program ? (program.name ?? program.title) : '';
+   const programImage = program?.image_path ? `${STORAGE}/${program.image_path}` : '';
+   const details = program ? programFacts(program) : [];
+   const statusPill = program ? programStatus(program) : null;
+   const requirements = program?.all_requirements || [];
+   const hasAccreditation = Boolean(program?.ctpr_number || program?.date_issued || program?.valid_until);
 
    return (
       <>
@@ -438,10 +487,25 @@ function OsyNotif() {
             {/* Preview modal: closes only with the buttons, not by clicking outside */}
             {selected && (
                <div className='osyNotifOverlay'>
-                  <div className='osyNotifModal'>
+                  <div className={`osyNotifModal ${selected.data?.program_id ? 'osyNotifModalWide' : ''}`}>
 
                      <div className='osyNotifModalHeader'>
-                        <div className='osyNotifModalHeading'>Program Preview</div>
+                        <div className='osyNotifModalHeaderText'>
+                           <div className='osyNotifModalHeading'>
+                              {program ? (program.sector || 'Training program') : 'Notification'}
+                           </div>
+                           <div className='osyNotifModalName'>
+                              {program ? programName : selected.data?.title}
+                           </div>
+                           {program && (
+                              <div className='osyNotifPills'>
+                                 <span className={`osyNotifPill ${statusPill[1]}`}>{statusPill[0]}</span>
+                                 {program.tesda_accredited && (
+                                    <span className='osyNotifPill osyNotifPillAccredited'>TESDA accredited</span>
+                                 )}
+                              </div>
+                           )}
+                        </div>
                         <button className='osyNotifModalClose' onClick={closeModal} aria-label="Close">
                            ✕
                         </button>
@@ -456,33 +520,75 @@ function OsyNotif() {
                            <div className='osyNotifModalState osyNotifModalStateError'>{programError}</div>
                         )}
 
+                        {!program && !programLoading && !programError && (
+                           <div className='osyNotifModalDesc'>{selected.data?.message}</div>
+                        )}
+
                         {program && (
-                           <>
-                              {program.image_path && (
-                                 <img
-                                    className='osyNotifModalImage'
-                                    src={`${STORAGE}/${program.image_path}`}
-                                    alt={programName}
-                                 />
-                              )}
+                           <div className='osyNotifModalColumns'>
 
-                              <div className='osyNotifModalName'>{programName}</div>
+                              {(programImage || hasAccreditation) && (
+                                 <div className='osyNotifModalSide'>
+                                    {programImage && (
+                                       <a className='osyNotifModalFlyer' href={programImage} target="_blank" rel="noreferrer">
+                                          <img className='osyNotifModalImage' src={programImage} alt={programName} />
+                                          <span className='osyNotifModalFlyerHint'>View full image</span>
+                                       </a>
+                                    )}
 
-                              {program.description && (
-                                 <div className='osyNotifModalDesc'>{program.description}</div>
-                              )}
-
-                              {details.length > 0 && (
-                                 <div className='osyNotifModalGrid'>
-                                    {details.map(([label, value]) => (
-                                       <div key={label} className='osyNotifModalDetail'>
-                                          <div className='osyNotifModalLabel'>{label}</div>
-                                          <div className='osyNotifModalValue'>{String(value)}</div>
+                                    {hasAccreditation && (
+                                       <div className='osyNotifModalAccred'>
+                                          <div className='osyNotifModalSection'>Accreditation</div>
+                                          {program.ctpr_number && <div>CTPR no.: {program.ctpr_number}</div>}
+                                          {program.date_issued && <div>Date issued: {formatDate(program.date_issued)}</div>}
+                                          {program.valid_until && (
+                                             <div>
+                                                Valid until: {formatDate(program.valid_until)}
+                                                {program.validity_status === 'expired' ? ' (expired)' : ''}
+                                             </div>
+                                          )}
                                        </div>
-                                    ))}
+                                    )}
                                  </div>
                               )}
-                           </>
+
+                              <div className='osyNotifModalMain'>
+                                 {details.length > 0 && (
+                                    <div className='osyNotifModalGrid'>
+                                       {details.map(([label, value]) => (
+                                          <div key={label} className='osyNotifModalDetail'>
+                                             <div className='osyNotifModalLabel'>{label}</div>
+                                             <div className='osyNotifModalValue'>{String(value)}</div>
+                                          </div>
+                                       ))}
+                                    </div>
+                                 )}
+
+                                 {program.description && (
+                                    <>
+                                       <div className='osyNotifModalSection'>About this program</div>
+                                       <div className='osyNotifModalDesc'>{program.description}</div>
+                                    </>
+                                 )}
+
+                                 {requirements.length > 0 && (
+                                    <>
+                                       <div className='osyNotifModalSection'>Requirements</div>
+                                       <ul className='osyNotifModalReqs'>
+                                          {requirements.map((item, i) => (
+                                             <li key={i} className='osyNotifModalReq'>{item}</li>
+                                          ))}
+                                       </ul>
+                                    </>
+                                 )}
+
+                                 <div className='osyNotifModalSection'>How to apply</div>
+                                 <div className='osyNotifModalDesc'>
+                                    Visit your barangay hall or ask your SK official to refer you.
+                                 </div>
+                              </div>
+
+                           </div>
                         )}
                      </div>
 

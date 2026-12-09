@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import MaximaSideBar from '../../../components/maximaSideBar';
 import './MaximaProgressMonitoring.css';
 
@@ -506,12 +507,16 @@ function ConductList({ items, onDelete }) {
    );
 }
 
-function ConcernList({ items, onDelete }) {
+function ConcernList({ items, onDelete, highlightId }) {
    if (!items.length) return <div className="pmEmptyBlock">No attendance concerns raised for this OSY.</div>;
    return (
       <div className="pmCardList">
          {items.map((concern) => (
-            <div className="pmCard" key={concern.id}>
+            <div
+               className={`pmCard ${highlightId === concern.id ? 'pmCardHighlight' : ''}`}
+               id={`pmConcern-${concern.id}`}
+               key={concern.id}
+            >
                <div className="pmCardTop">
                   <span className="pmCardMeta">
                      by {concern.submitter?.name ?? 'Unknown'} · {formatDate(concern.created_at)}
@@ -1343,7 +1348,7 @@ function NotesTab({ detail, run }) {
 /* ------------------------------------------------------------------ */
 /* MANAGE mode: Attendance Concerns tab (SK follows these up)          */
 /* ------------------------------------------------------------------ */
-function ConcernsTab({ detail, run }) {
+function ConcernsTab({ detail, run, highlightId }) {
    const [text, setText] = useState('');
    const [busy, setBusy] = useState(false);
    const concerns = detail.concerns ?? [];
@@ -1408,7 +1413,7 @@ function ConcernsTab({ detail, run }) {
             </div>
          )}
 
-         <ConcernList items={concerns} onDelete={started ? remove : null} />
+         <ConcernList items={concerns} onDelete={started ? remove : null} highlightId={highlightId} />
       </div>
    );
 }
@@ -1432,10 +1437,36 @@ function MaximaProgressMonitoring() {
    const [detailLoading, setDetailLoading] = useState(false);
    const [tab, setTab] = useState('overview');
    const [modalError, setModalError] = useState(null);
+   const [searchParams, setSearchParams] = useSearchParams();
+   const [highlightId, setHighlightId] = useState(null);
 
    useEffect(() => {
       fetchList();
    }, [search]);
+
+   // open the concern from a notification link
+   useEffect(() => {
+      const referralId = searchParams.get('referral');
+      const concernId = searchParams.get('concern');
+      if (!referralId) return;
+
+      if (concernId) setHighlightId(Number(concernId));
+      openDetail(referralId, 'manage', 'concerns');
+      setSearchParams({}, { replace: true });
+   }, [searchParams]);
+
+   // scroll to the highlighted concern, then fade the highlight
+   useEffect(() => {
+      if (!highlightId || !selected || mode !== 'manage' || tab !== 'concerns') return;
+      const scrollTimer = setTimeout(() => {
+         document.getElementById(`pmConcern-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+      const clearTimer = setTimeout(() => setHighlightId(null), 6000);
+      return () => {
+         clearTimeout(scrollTimer);
+         clearTimeout(clearTimer);
+      };
+   }, [highlightId, selected, mode, tab]);
 
    // Close the modal with the Escape key (never by clicking outside)
    useEffect(() => {
@@ -1463,11 +1494,11 @@ function MaximaProgressMonitoring() {
       }
    }
 
-   async function openDetail(id, nextMode) {
+   async function openDetail(id, nextMode, nextTab = 'overview') {
       setDetailLoading(true);
       setModalError(null);
       setMode(nextMode);
-      setTab('overview');
+      setTab(nextTab);
       try {
          setSelected(await apiGet(`/api/maxima/progress/${id}`));
       } catch (err) {
@@ -1478,6 +1509,7 @@ function MaximaProgressMonitoring() {
    }
 
    function closeDetail() {
+      setHighlightId(null);
       setSelected(null);
       setDetailLoading(false);
       setModalError(null);
@@ -1769,7 +1801,7 @@ function MaximaProgressMonitoring() {
 
                                  {tab === 'overview' && <OverviewTab detail={selected} run={run} />}
                                  {tab === 'attendance' && <AttendanceTab detail={selected} run={run} />}
-                                 {tab === 'concerns' && <ConcernsTab detail={selected} run={run} />}
+                                 {tab === 'concerns' && <ConcernsTab detail={selected} run={run} highlightId={highlightId} />}
                                  {tab === 'assessments' && <AssessmentsTab detail={selected} run={run} />}
                                  {tab === 'conduct' && <ConductTab detail={selected} run={run} />}
                                  {tab === 'notes' && <NotesTab detail={selected} run={run} />}

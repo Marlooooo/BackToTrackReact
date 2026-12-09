@@ -796,3 +796,104 @@
       animation: none;
    }
 }
+/* ---------- Audience picker (popup form) ---------- */
+.mAnn-pickBtn {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px;
+   width: 100%;
+   box-sizing: border-box;
+   padding: 11px 14px;
+   border: 1px solid #DCE6DE;
+   border-radius: 10px;
+   background: #FFFFFF;
+   font-size: 14px;
+   font-weight: 400;
+   text-align: left;
+   color: #16231C;
+   cursor: pointer;
+   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mAnn-pickBtn:hover {
+   border-color: #BFD3C6;
+}
+
+.mAnn-pickBtn.open {
+   border-color: #2F6E4F;
+   box-shadow: 0 0 0 3px rgba(47, 110, 79, 0.15);
+}
+
+.mAnn-pickText {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.mAnn-pickCaret {
+   flex-shrink: 0;
+   color: #7C877E;
+   transition: transform 0.15s ease;
+}
+
+.mAnn-pickBtn.open .mAnn-pickCaret {
+   transform: rotate(180deg);
+}
+
+.mAnn-pickMenu {
+   max-height: 220px;
+   overflow-y: auto;
+   margin-top: 6px;
+   padding: 6px;
+   box-sizing: border-box;
+   border: 1px solid #E3E9E3;
+   border-radius: 12px;
+   background: #FFFFFF;
+}
+
+.mAnn-pickItem {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 10px;
+   width: 100%;
+   padding: 9px 10px;
+   border: none;
+   border-radius: 8px;
+   background: transparent;
+   font-size: 13.5px;
+   font-weight: 400;
+   text-align: left;
+   color: #3D4A3F;
+   cursor: pointer;
+   transition: background 0.15s ease;
+}
+
+.mAnn-pickItem:hover {
+   background: #F1F4F1;
+}
+
+.mAnn-pickItem.selected {
+   background: #E3F0E7;
+   color: #2F6E4F;
+}
+
+.mAnn-pickItemText {
+   min-width: 0;
+   line-height: 1.35;
+   white-space: normal;
+   overflow-wrap: anywhere;
+}
+
+.mAnn-pickItem .material-symbols-outlined {
+   flex-shrink: 0;
+   font-size: 18px;
+}
+
+.mAnn-pickBtn:focus-visible,
+.mAnn-pickItem:focus-visible {
+   outline: 2px solid #2F6E4F;
+   outline-offset: 2px;
+}

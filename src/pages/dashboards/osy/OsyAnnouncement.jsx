@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import OsySideBar from '../../../components/osySideBar';
+import { useSearchParams } from 'react-router-dom';
 import './OsyAnnouncement.css';
 
 const PAGE_SIZE = 10; // announcements shown per page
@@ -48,11 +49,40 @@ function OsyAnnouncement() {
    const [error, setError] = useState(null);
    const [search, setSearch] = useState('');
    const [filter, setFilter] = useState('all');
+   const [programFilter, setProgramFilter] = useState('all');
+   const [programOpen, setProgramOpen] = useState(false);
+   const programRef = useRef(null);
    const [page, setPage] = useState(1);
+   const [searchParams, setSearchParams] = useSearchParams();
+   const [highlightId, setHighlightId] = useState(null);
 
    useEffect(() => {
       fetchAnnouncements();
    }, []);
+
+   // Opened from a notification: show the exact announcement
+   useEffect(() => {
+      const id = Number(searchParams.get('id'));
+      if (!id || loading) return;
+
+      const index = announcements.findIndex((a) => a.id === id);
+      if (index !== -1) {
+         setFilter('all');
+         setSearch('');
+         setProgramFilter('all');
+         setPage(Math.floor(index / PAGE_SIZE) + 1);
+         setHighlightId(id);
+      }
+      setSearchParams({}, { replace: true });
+   }, [searchParams, loading, announcements]);
+
+   // Scroll to it, then drop the highlight after a few seconds
+   useEffect(() => {
+      if (!highlightId) return;
+      document.getElementById(`oAnn-${highlightId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const timer = setTimeout(() => setHighlightId(null), 3500);
+      return () => clearTimeout(timer);
+   }, [highlightId]);
 
    async function fetchAnnouncements() {
       setError(null);
@@ -75,10 +105,31 @@ function OsyAnnouncement() {
       return announcements.filter((a) => {
          if (filter === 'general' && a.training_program_id) return false;
          if (filter === 'program' && !a.training_program_id) return false;
+         if (programFilter !== 'all' && String(a.training_program_id) !== programFilter) return false;
          if (!q) return true;
          return a.title?.toLowerCase().includes(q) || a.content?.toLowerCase().includes(q);
       });
-   }, [announcements, search, filter]);
+   }, [announcements, search, filter, programFilter]);
+
+   useEffect(() => {
+      if (!programOpen) return;
+      const close = (e) => {
+         if (programRef.current && !programRef.current.contains(e.target)) setProgramOpen(false);
+      };
+      document.addEventListener('mousedown', close);
+      return () => document.removeEventListener('mousedown', close);
+   }, [programOpen]);
+
+   // One option per program that has announcements
+   const programOptions = useMemo(() => {
+      const seen = new Map();
+      announcements.forEach((a) => {
+         if (a.training_program_id && !seen.has(a.training_program_id)) {
+            seen.set(a.training_program_id, programName(a.training_program));
+         }
+      });
+      return [...seen].sort((x, y) => x[1].localeCompare(y[1]));
+   }, [announcements]);
 
    // Pagination (on the list that is already searched and filtered)
    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -88,6 +139,14 @@ function OsyAnnouncement() {
 
    function changeFilter(value) {
       setFilter(value);
+      if (value === 'general') setProgramFilter('all');
+      setPage(1);
+   }
+
+   function changeProgram(value) {
+      setProgramFilter(value);
+      setProgramOpen(false);
+      if (value !== 'all' && filter === 'general') setFilter('all');
       setPage(1);
    }
 
@@ -173,6 +232,50 @@ function OsyAnnouncement() {
                      ))}
                   </div>
 
+                  <div className="oAnn-programWrap" ref={programRef}>
+                     <button
+                        type="button"
+                        className={`oAnn-programBtn ${programFilter !== 'all' ? 'active' : ''}`}
+                        title={programFilter === 'all' ? 'All programs' : programOptions.find(([id]) => String(id) === programFilter)?.[1]}
+                        onClick={() => setProgramOpen((open) => !open)}
+                     >
+                        <i className="las la-graduation-cap"></i>
+                        <span className="oAnn-programBtnText">
+                           {programFilter === 'all'
+                              ? 'All programs'
+                              : programOptions.find(([id]) => String(id) === programFilter)?.[1]}
+                        </span>
+                        <i className={`las la-angle-down oAnn-programCaret ${programOpen ? 'open' : ''}`}></i>
+                     </button>
+
+                     {programOpen && (
+                        <div className="oAnn-programMenu">
+                           <button
+                              type="button"
+                              className={`oAnn-programItem ${programFilter === 'all' ? 'selected' : ''}`}
+                              onClick={() => changeProgram('all')}
+                           >
+                              <span className="oAnn-programItemText">All programs</span>
+                              <span className="oAnn-programItemCount">{programCount}</span>
+                           </button>
+
+                           {programOptions.map(([id, name]) => (
+                              <button
+                                 key={id}
+                                 type="button"
+                                 className={`oAnn-programItem ${programFilter === String(id) ? 'selected' : ''}`}
+                                 onClick={() => changeProgram(String(id))}
+                              >
+                                 <span className="oAnn-programItemText">{name}</span>
+                                 <span className="oAnn-programItemCount">
+                                    {announcements.filter((a) => a.training_program_id === id).length}
+                                 </span>
+                              </button>
+                           ))}
+                        </div>
+                     )}
+                  </div>
+
                   <div className="oAnn-searchBox">
                      <i className="las la-search"></i>
                      <input
@@ -210,7 +313,8 @@ function OsyAnnouncement() {
                   {pagedAnnouncements.map((a) => (
                      <article
                         key={a.id}
-                        className={`oAnn-row ${a.training_program ? 'program' : ''}`}
+                        id={`oAnn-${a.id}`}
+                        className={`oAnn-row ${a.training_program ? 'program' : ''} ${highlightId === a.id ? 'highlight' : ''}`}
                      >
                         <div className="oAnn-rowIcon">
                            <i

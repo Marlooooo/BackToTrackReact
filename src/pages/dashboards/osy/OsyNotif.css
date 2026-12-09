@@ -386,12 +386,17 @@
    background: rgba(17, 24, 39, 0.5);
 }
 
+.osyNotifBody .osyNotifModal,
+.osyNotifBody .osyNotifModal * {
+   box-sizing: border-box;
+}
+
 .osyNotifBody .osyNotifModal {
    display: flex;
    flex-direction: column;
    width: 100%;
-   max-width: 560px;
-   max-height: 90vh;
+   max-width: 520px;
+   max-height: 92vh;
    background: #FFFFFF;
    border-radius: 14px;
    box-shadow: 0 24px 48px rgba(17, 24, 39, 0.24);
@@ -400,24 +405,64 @@
    font-family: "Nunito", sans-serif;
 }
 
+.osyNotifBody .osyNotifModal.osyNotifModalWide {
+   max-width: 780px;
+}
+
 .osyNotifBody .osyNotifModalHeader {
    display: flex;
-   align-items: center;
+   align-items: flex-start;
    justify-content: space-between;
-   padding: 16px 28px;
+   gap: 16px;
+   padding: 18px 24px;
    border-bottom: 1px solid #E9ECF0;
 }
 
+.osyNotifBody .osyNotifModalHeaderText {
+   min-width: 0;
+}
+
 .osyNotifBody .osyNotifModalHeading {
-   font-size: 15px;
+   margin-bottom: 2px;
+   font-size: 12.5px;
    font-weight: 700;
+   color: #243B7A;
+   font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifModalName {
+   font-size: 20px;
+   font-weight: 700;
+   line-height: 1.3;
    color: #111827;
+   overflow-wrap: anywhere;
    font-family: "Open Sans", sans-serif;
 }
 
+.osyNotifBody .osyNotifPills {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px;
+   margin-top: 8px;
+}
+
+.osyNotifBody .osyNotifPill {
+   padding: 2px 10px;
+   border-radius: 999px;
+   font-size: 11.5px;
+   font-weight: 700;
+}
+
+.osyNotifBody .osyNotifPillOpen       { background: #E3F0E7; color: #2F6E4F; }
+.osyNotifBody .osyNotifPillFull       { background: #FBF0DD; color: #96701E; }
+.osyNotifBody .osyNotifPillMuted      { background: #EEF0F3; color: #4B5563; }
+.osyNotifBody .osyNotifPillAccredited { background: #E3E8F5; color: #243B7A; }
+
 .osyNotifBody .osyNotifModalClose {
+   flex-shrink: 0;
    width: 32px;
    height: 32px;
+   padding: 0;
    border: none;
    border-radius: 8px;
    background: transparent;
@@ -436,68 +481,122 @@
 
 .osyNotifBody .osyNotifModalBody {
    flex: 1;
-   padding: 22px 28px;
+   min-height: 0;
+   padding: 18px 24px;
    overflow-y: auto;
+}
+
+.osyNotifBody .osyNotifModalColumns {
+   display: flex;
+   align-items: flex-start;
+   gap: 22px;
+}
+
+.osyNotifBody .osyNotifModalSide {
+   flex: 0 0 240px;
+}
+
+.osyNotifBody .osyNotifModalMain {
+   flex: 1;
+   min-width: 0;
+}
+
+.osyNotifBody .osyNotifModalFlyer {
+   display: block;
+   text-align: center;
+   text-decoration: none;
 }
 
 .osyNotifBody .osyNotifModalImage {
    display: block;
    width: 100%;
-   max-height: 240px;
-   margin-bottom: 18px;
+   max-height: 300px;
+   border: 1px solid #E2E5EA;
    border-radius: 10px;
-   object-fit: cover;
+   object-fit: contain;
    background: #EEF0F3;
 }
 
-.osyNotifBody .osyNotifModalName {
-   margin-bottom: 8px;
-   font-size: 20px;
+.osyNotifBody .osyNotifModalFlyerHint {
+   display: block;
+   margin-top: 6px;
+   font-size: 12px;
    font-weight: 700;
-   line-height: 1.25;
+   color: #243B7A;
+}
+
+.osyNotifBody .osyNotifModalAccred {
+   font-size: 12.5px;
+   line-height: 1.7;
+   color: #374151;
+}
+
+.osyNotifBody .osyNotifModalSection {
+   margin: 16px 0 6px;
+   font-size: 13px;
+   font-weight: 700;
    color: #111827;
    font-family: "Open Sans", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalDesc {
-   margin-bottom: 22px;
-   font-size: 13.5px;
-   line-height: 1.65;
+   font-size: 13px;
+   line-height: 1.6;
    color: #374151;
    white-space: pre-line;
+   overflow-wrap: anywhere;
    font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalGrid {
    display: grid;
    grid-template-columns: 1fr 1fr;
-   gap: 16px;
-   padding: 14px 16px;
-   background: #F5F6F8;
-   border: 1px solid #E9ECF0;
-   border-radius: 10px;
+   gap: 8px;
 }
 
 .osyNotifBody .osyNotifModalDetail {
    display: flex;
    flex-direction: column;
    gap: 2px;
+   padding: 8px 12px;
+   border: 1px solid #E2E5EA;
+   border-radius: 8px;
 }
 
 .osyNotifBody .osyNotifModalLabel {
-   font-size: 11px;
+   font-size: 11.5px;
    font-weight: 600;
-   letter-spacing: 0.04em;
-   text-transform: uppercase;
    color: #6B7280;
-   font-family: "Open Sans", sans-serif;
+   font-family: "Nunito", sans-serif;
 }
 
 .osyNotifBody .osyNotifModalValue {
    font-size: 13px;
-   font-weight: 400;
+   font-weight: 700;
    color: #111827;
    font-family: "Nunito", sans-serif;
+}
+
+.osyNotifBody .osyNotifModalReqs {
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.osyNotifBody .osyNotifModalReq {
+   position: relative;
+   padding: 2px 0 2px 22px;
+   font-size: 13px;
+   line-height: 1.5;
+   color: #374151;
+}
+
+.osyNotifBody .osyNotifModalReq::before {
+   content: "✓";
+   position: absolute;
+   left: 2px;
+   font-weight: 700;
+   color: #2F6E4F;
 }
 
 .osyNotifBody .osyNotifModalState {
@@ -516,7 +615,7 @@
    display: flex;
    justify-content: flex-end;
    gap: 10px;
-   padding: 16px 28px;
+   padding: 14px 24px;
    border-top: 1px solid #E9ECF0;
    background: #FFFFFF;
 }
@@ -562,6 +661,7 @@
 .osyNotifBody .osyNotifItem:focus-visible,
 .osyNotifBody .osyNotifPagerBtn:focus-visible,
 .osyNotifBody .osyNotifModalClose:focus-visible,
+.osyNotifBody .osyNotifModalFlyer:focus-visible,
 .osyNotifBody .osyNotifBtnSecondary:focus-visible,
 .osyNotifBody .osyNotifBtnPrimary:focus-visible {
    outline: 2px solid #243B7A;
@@ -621,8 +721,32 @@
       flex-direction: column;
    }
 
+   /* Program preview: flyer on top, details under it */
+   .osyNotifBody .osyNotifOverlay {
+      padding: 10px;
+   }
+
+   .osyNotifBody .osyNotifModalColumns {
+      flex-direction: column;
+      align-items: stretch;
+   }
+
+   .osyNotifBody .osyNotifModalSide {
+      flex: none;
+   }
+
+   .osyNotifBody .osyNotifModalImage {
+      max-height: 220px;
+   }
+}
+
+@media (max-width: 420px) {
    .osyNotifBody .osyNotifModalGrid {
       grid-template-columns: 1fr;
+   }
+
+   .osyNotifBody .osyNotifModalFooter {
+      flex-direction: column-reverse;
    }
 }
 

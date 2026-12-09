@@ -2,12 +2,18 @@ import logo from "../assets/BackToTrack_Logo3.png";
 import bigHeaderImg from "../assets/big_header_img.png";
 import dartGoalImg from "../assets/dart_goal2.png";
 import tesdaLogo from "../assets/Tesda_Logo4.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Home.css";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 function Home() {
    const [menuOpen, setMenuOpen] = useState(false);
+   const navigate = useNavigate();
+   const midPartRef = useRef(null);
+
+   const handleLearnMore = () => {
+      midPartRef.current?.scrollIntoView({ behavior: "smooth" });
+   };
 
    return (
       <>
@@ -59,8 +65,20 @@ function Home() {
                </p>
 
                <div className="twoStartBtn">
-                  <button className="get">Get Started</button>
-                  <button className="learn">Learn More</button>
+                  <button
+                     type="button"
+                     className="get"
+                     onClick={() => navigate("/register")}
+                  >
+                     Get Started
+                  </button>
+                  <button
+                     type="button"
+                     className="learn"
+                     onClick={handleLearnMore}
+                  >
+                     Learn More
+                  </button>
                </div>
             </div>
             <div>
@@ -68,7 +86,7 @@ function Home() {
             </div>
          </div>
 
-         <div className="midPart">
+         <div className="midPart" ref={midPartRef}>
             <div className="socialImp">
                <h2>
                   <span className="socialSpan">Social</span> Impact

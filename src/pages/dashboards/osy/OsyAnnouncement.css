@@ -555,3 +555,117 @@
       justify-content: center;
    }
 }
+.oAnn-row {
+   transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.oAnn-row.highlight {
+   background-color: #eef4ff;
+   box-shadow: 0 0 0 2px #2f6fed;
+}
+.oAnn-programWrap {
+   position: relative;
+}
+
+.oAnn-programBtn {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   height: 40px;
+   max-width: 240px;
+   padding: 0 14px;
+   border: 1px solid #d9dee7;
+   border-radius: 999px;
+   background: #fff;
+   font-family: 'Nunito', sans-serif;
+   font-size: 14px;
+   font-weight: 400;
+   color: #333;
+   cursor: pointer;
+   transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.oAnn-programBtn:hover {
+   border-color: #2f6fed;
+}
+
+.oAnn-programBtn.active {
+   border-color: #2f6fed;
+   background: #eef4ff;
+   color: #2f6fed;
+}
+
+.oAnn-programBtnText {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.oAnn-programCaret {
+   font-size: 14px;
+   transition: transform 0.2s ease;
+}
+
+.oAnn-programCaret.open {
+   transform: rotate(180deg);
+}
+
+.oAnn-programMenu {
+   position: absolute;
+   top: calc(100% + 6px);
+   left: 0;
+   z-index: 20;
+   width: 300px;
+   max-width: calc(100vw - 32px);
+   max-height: 280px;
+   overflow-y: auto;
+   padding: 6px;
+   border: 1px solid #e3e8f0;
+   border-radius: 12px;
+   background: #fff;
+   box-shadow: 0 10px 28px rgba(20, 35, 70, 0.14);
+}
+
+.oAnn-programItem {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 12px;
+   width: 100%;
+   padding: 9px 10px;
+   border: none;
+   border-radius: 8px;
+   background: transparent;
+   font-family: 'Nunito', sans-serif;
+   font-size: 14px;
+   font-weight: 400;
+   color: #333;
+   text-align: left;
+   cursor: pointer;
+}
+
+.oAnn-programItem:hover {
+   background: #f4f6fa;
+}
+
+.oAnn-programItem.selected {
+   background: #eef4ff;
+   color: #2f6fed;
+}
+
+.oAnn-programItemText {
+   white-space: normal;
+   word-break: break-word;
+   line-height: 1.35;
+}
+
+.oAnn-programItemCount {
+   flex-shrink: 0;
+   min-width: 24px;
+   padding: 1px 8px;
+   border-radius: 999px;
+   background: #eef1f6;
+   font-size: 12px;
+   text-align: center;
+   color: #5b6678;
+}
